@@ -6,9 +6,13 @@ Juego 2D hecho con Unity 6000.7.0f1 (URP) para web y móvil. Desarrollado por fr
 - 24 niveles en seis mundos, modo sin fin con niveles procedurales y reto diario.
 - Se adapta a móvil vertical y horizontal, tableta y escritorio.
 
-## Jugar la versión web
+## Jugar
 
-La compilación está en `Builds/WebGL`. Necesita un servidor web, no se abre con doble clic:
+**[Juega en el navegador](https://frmoisesfr.github.io/gravity-shift/)**
+
+La página se actualiza sola al subir a `main` una compilación nueva en `Builds/WebGL`.
+
+Para probarla en tu ordenador hace falta un servidor web, no se abre con doble clic:
 
 ```bash
 python3 -m http.server 8000 --directory Builds/WebGL
