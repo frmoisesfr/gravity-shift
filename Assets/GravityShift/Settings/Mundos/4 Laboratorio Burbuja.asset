@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ad0c45d7b4b340ceb4bcb13d525e985, type: 3}
+  m_Name: 4 Laboratorio Burbuja
+  m_EditorClassIdentifier: GravityShift.Game::GravityShift.WorldTheme
+  title: Laboratorio Burbuja
+  accent: {r: 0.18431373, g: 0.7058824, b: 0.9098039, a: 1}
+  skyTop: {r: 0.05882353, g: 0.19607843, b: 0.4392157, a: 1}
+  skyBottom: {r: 0.27058825, g: 0.8392157, b: 0.8627451, a: 1}
+  rays: 0.2
+  layers:
+  - {fileID: 21300000, guid: ea29d4c37485d44c7b52ec70f7781b67, type: 3}
+  - {fileID: 21300000, guid: 25b3880b10e124d859d7f74a05a0d1c9, type: 3}
+  - {fileID: 21300000, guid: 94230555de0764209b93fd5e57c60a3a, type: 3}
+  terrain: {fileID: 2100000, guid: 4a6f6685d5ef24e62bb44f948ed27f3b, type: 2}
+  lip: {fileID: 21300000, guid: 4c47d02102f0b4000820d3f6375c7e9d, type: 3}
+  outline: {r: 0.15686275, g: 0.27058825, b: 0.43529412, a: 1}
+  decor:
+  - {fileID: 21300000, guid: 377dadc2beb28403e8c7aa6903e01b30, type: 3}
+  - {fileID: 21300000, guid: c733851a66f2944f4be1342c329e535b, type: 3}
+  - {fileID: 21300000, guid: dcc59a8a376de4980a4c452a5ee565f8, type: 3}
+  - {fileID: 21300000, guid: a645545e0067c4764b8512a52f4bb6c7, type: 3}
+  decorDensity: 0.5
+  dust: {fileID: 21300000, guid: 5769bef3e1f0f4fccbd737255a687092, type: 3}
+  dustColor: {r: 0.72156864, g: 1, b: 0.9647059, a: 0.75}
+  music: {fileID: 8300000, guid: c2f7ca7e6c91544b89b489d49025ab79, type: 3}

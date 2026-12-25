@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ad0c45d7b4b340ceb4bcb13d525e985, type: 3}
+  m_Name: 2 Ciudad Atardecer
+  m_EditorClassIdentifier: GravityShift.Game::GravityShift.WorldTheme
+  title: Ciudad Atardecer
+  accent: {r: 1, g: 0.5411765, b: 0.23921569, a: 1}
+  skyTop: {r: 0.41960785, g: 0.24705882, b: 0.8392157, a: 1}
+  skyBottom: {r: 1, g: 0.70980394, b: 0.52156866, a: 1}
+  rays: 0.3
+  layers:
+  - {fileID: 21300000, guid: 59a5d78b66a3047609052c530320a7b8, type: 3}
+  - {fileID: 21300000, guid: 88771846e2a9642b98070ccd7376a488, type: 3}
+  - {fileID: 21300000, guid: a75caf2c1093e4249a8a4158cbb05c2e, type: 3}
+  terrain: {fileID: 2100000, guid: df9aaca8b738140368b9b30ddad4fc34, type: 2}
+  lip: {fileID: 21300000, guid: 738cffbb9b4c346989e6756ac4eba350, type: 3}
+  outline: {r: 0.11372549, g: 0.09411765, b: 0.28235295, a: 1}
+  decor:
+  - {fileID: 21300000, guid: f02b4c39ef4434861aabc06630aef48c, type: 3}
+  - {fileID: 21300000, guid: d7dbeb91189ab4795bada5f8d401a540, type: 3}
+  - {fileID: 21300000, guid: b7ade93bdadd24e39858c38c87a450d4, type: 3}
+  - {fileID: 21300000, guid: 92a489cf5c23f4f25adfb9b359a5b3cc, type: 3}
+  decorDensity: 0.5
+  dust: {fileID: 21300000, guid: 60b0740b7819c4b02a928ab7d1d80250, type: 3}
+  dustColor: {r: 1, g: 0.9137255, b: 0.6901961, a: 0.75}
+  music: {fileID: 8300000, guid: cd38a1ff0013a4bde9b576696ca5514c, type: 3}

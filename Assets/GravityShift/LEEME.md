@@ -1,0 +1,97 @@
+# Gravity Shift · guía para el equipo
+
+Abre `Scenes/GravityShift.unity` y pulsa Play. Todo el juego está en la carpeta `Assets/GravityShift`.
+
+## Controles
+
+| Acción | Táctil | Teclado | Mando |
+|---|---|---|---|
+| Moverse | Izquierda / Derecha | A D, flechas | Palanca o cruceta |
+| Cambiar la gravedad | Gravedad | Espacio | Botón inferior |
+| Reiniciar, mapa, pausa | Botones superiores | R, M, Esc | Ver `Settings/Controles.inputactions` |
+
+## Jerarquía de la escena
+
+- **SISTEMA**: `GameApp` (pantallas y modos), `LevelSession` (partida en curso), `GameInput`, sonido y efectos.
+- **CÁMARA**: seguimiento, encuadre vertical y horizontal.
+- **MUNDO**: robot, fondo con parallax, portada y el hueco donde se carga el nivel.
+- **INTERFAZ**: una instancia de prefab por pantalla.
+
+## Dónde se cambia cada cosa
+
+| Quiero cambiar… | Está en… |
+|---|---|
+| Velocidad, gravedad, energía, estrellas por mundo, robots | `Settings/AjustesDeJuego` |
+| Colores, terreno, fondos, adornos y música de un mundo | `Settings/Mundos/*` |
+| Orden de mundos y niveles | `Settings/Catalogo` |
+| Piezas que usan los niveles | `Prefabs/Level` y `Settings/KitDePiezas` |
+| Un nivel concreto | `Prefabs/Levels/Mundo N/Nivel N-M` |
+| Pantallas, botones y textos | `Prefabs/UI` |
+| Partículas | `Prefabs/Vfx` |
+| Bloom, aberración y lente | `Settings/Posproceso` |
+
+Cada elemento con dos colocaciones (vertical y horizontal) lleva el componente `AdaptiveRect`.
+
+## Conectar la habilidad de gravedad
+
+El prefab `Player/Robot` lleva el componente `GravityController`. Su método público `FlipGravity()` no tiene
+parámetros: arrástralo al evento `On Click` de un botón o a una acción de entrada. En la escena ya está conectado al
+botón «Gravedad» (`INTERFAZ/…/Partida/Mando de gravedad`) y a la acción «Gravedad» de los controles.
+
+`GravityController` también avisa con los eventos `Flipped`, `EnergyChanged` y `Denied`.
+
+## Editar niveles
+
+**A mano.** Abre un prefab de nivel, mueve piezas y cambia sus tamaños en el inspector. Trabaja en cuadrícula de 1
+unidad. Después ejecuta el menú **Gravity Shift → Comprobar que todos los niveles tienen solución**.
+
+**Por texto.** `Levels/campaign.txt` describe los 24 niveles. El menú **Gravity Shift → Regenerar prefabs de nivel
+desde el texto…** los vuelve a crear y *sobrescribe* los cambios hechos a mano en esos prefabs.
+
+```
+@ Nombre del nivel
+hint Consejo que aparece al empezar
+time 2.4                         contrarreloj: cuanto menor, más difícil
+slack 1                          cambios de sobra respecto a la solución mínima
+8|......v.....*......            fila 8: junto al techo
+2|S..*......^......E.            fila 2: junto al suelo
+z|....iiii...hhh..lll..kkk       zonas: i inversa, h alta, l baja, k bloqueada
+l|..L.....M..                    láseres (M va a contratiempo)
+```
+
+| Símbolo | Pieza | Símbolo | Pieza |
+|---|---|---|---|
+| `S` | inicio | `*` | cristal |
+| `E` / `X` | salida en suelo / techo | `+` | celda: devuelve un cambio |
+| `#` | terreno | `O` | orbe de vórtice (opcional) |
+| `^` / `v` | bloque con pinchos en suelo / techo | `=` | plataforma móvil |
+| `w` / `m` | pinchos sueltos en suelo / techo | `-` o `|` | recorrido de la plataforma |
+
+Un nivel admite como máximo 10 cristales y celdas en total.
+
+## Progresión
+
+- Tres estrellas por nivel: terminar, no pasar del número mínimo de cambios y llegar antes del tiempo meta.
+- Las estrellas abren mundos y robots.
+- **Sin fin**: niveles generados cada vez más difíciles, con tres vidas.
+- **Reto diario**: un nivel contrarreloj, igual para todos ese día.
+
+Los niveles generados se comprueban con el analizador (`Scripts/Core/LevelSolver.cs`) antes de mostrarse.
+
+## Pruebas
+
+**Window → General → Test Runner**
+
+- EditMode: todos los niveles y los generados tienen solución.
+- PlayMode: un piloto automático completa los 24 niveles, 8 niveles sin fin y el reto diario con la física real. Tarda
+  unos dos minutos y medio, y no toca el progreso guardado.
+
+## Publicar
+
+- **Web**: plataforma Web, plantilla `GravityShift` (ya elegida). Incluye favicon, iconos y pantalla de carga.
+- **Android / iOS**: orientación libre. Revisa el identificador `com.frmoisesfr.gravityshift` en Player Settings antes de publicar.
+
+## Licencias
+
+La tipografía Fredoka usa la licencia abierta OFL (`Fonts/LICENCIA-Fredoka-OFL.txt`). Los dibujos, la música y los
+sonidos son originales de este proyecto.

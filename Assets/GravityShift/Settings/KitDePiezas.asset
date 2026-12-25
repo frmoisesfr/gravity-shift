@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77151e6292add442aa16f2f5628d7654, type: 3}
+  m_Name: KitDePiezas
+  m_EditorClassIdentifier: GravityShift.Game::GravityShift.LevelKit
+  terrain: {fileID: 8546600009026359419, guid: f0b93d9330bda43b6860055e7fcb704c, type: 3}
+  spikeBlock: {fileID: 8003582980823341303, guid: 82284eb4bd72c48fe986c44742d2df24, type: 3}
+  spikeStrip: {fileID: 8619981203609391172, guid: 2a0423d6d91404d169497c95c11f9f9b, type: 3}
+  crystal: {fileID: 2955374508120135615, guid: 7d8f9158d618b412e9a2426917595c4f, type: 3}
+  cell: {fileID: 5279587011075882995, guid: 206a76e03cf4349dcabf22dae0e4ca30, type: 3}
+  vortex: {fileID: 6672418141344513677, guid: 559aa1775019a48beb71c15c1c208c1b, type: 3}
+  exit: {fileID: 2718161650704856604, guid: cb3b85506eab34af28f19384f135dcf6, type: 3}
+  spawn: {fileID: 3971197120023742954, guid: c2dfb8723c2364dea8263b6b8d88ef4d, type: 3}
+  zone: {fileID: 443499042978602013, guid: b8a7da4211dad430ba5cdd8393772ce8, type: 3}
+  platform: {fileID: 5608106353941472352, guid: 977b6970cf61f4ceda667c11d034d66a, type: 3}
+  laser: {fileID: 8905252151167938964, guid: a86564e53bf974dc19cb4a1073d59853, type: 3}
+  decor: {fileID: 7721804693336991066, guid: ba02fc51f6437437cbbac72b6c94fd44, type: 3}

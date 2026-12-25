@@ -1,0 +1,20 @@
+# Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+# De las compilaciones solo se guarda la versión web
+/[Bb]uilds/*
+!/[Bb]uilds/WebGL/
+*.csproj
+*.sln
+*.slnx
+*.apk
+*.aab
+.vs/
+.vscode/
+.idea/
+.DS_Store
