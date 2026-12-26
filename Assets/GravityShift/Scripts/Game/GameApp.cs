@@ -31,7 +31,7 @@ namespace GravityShift
         [SerializeField] PausePanel pause;
         [SerializeField] ResultPanel result;
         [SerializeField] OptionsPanel options;
-        [SerializeField] RobotsPanel robots;
+        [SerializeField] WardrobePanel robots;
         [SerializeField] Toast toast;
 
         LevelSpec generated;
@@ -49,6 +49,7 @@ namespace GravityShift
         public LevelSession Session => session;
         public Robot Robot => robot;
         public GameInput Input => input;
+        public HomeStage Stage => stage;
         public bool Busy => transition.Busy;
 
         void Awake()
@@ -69,17 +70,27 @@ namespace GravityShift
         {
             ApplySkin();
             hud.Bind(this);
+            ApplyControls();
             ShowHome();
             transition.OpenFromBlack();
         }
 
         void OnApplicationPause(bool lost) { if (lost && session.Running && !paused) TogglePause(); }
 
+        /// <summary>Viste a los dos robots, el de la partida y el de la portada.</summary>
         public void ApplySkin()
         {
-            RobotSkin skin = settings.skins[Mathf.Clamp(Progress.Skin, 0, settings.skins.Length - 1)];
-            robot.View.Paint(skin);
-            stage.Puppet.Paint(skin);
+            Look look = settings.wardrobe.Current();
+            robot.View.Dress(look);
+            stage.Puppet.Dress(look);
+        }
+
+        /// <summary>Cambia entre gestos y botones en pantalla.</summary>
+        public void ApplyControls()
+        {
+            input.ReleaseAll();
+            cam.Gestures = !Progress.Buttons;
+            hud.SetButtons(Progress.Buttons);
         }
 
         // ---------- Progreso ----------
@@ -114,7 +125,20 @@ namespace GravityShift
         }
 
         public void OpenOptions() => options.Open(this);
-        public void OpenRobots() => robots.Open(this);
+        public void OpenRobots()
+        {
+            home.Hide();
+            stage.Showcase = true;
+            robots.Open(this);
+        }
+
+        public void CloseRobots()
+        {
+            robots.Hide();
+            stage.Showcase = false;
+            ApplySkin();
+            home.Open(this);
+        }
 
         void CloseLevel()
         {
@@ -236,7 +260,9 @@ namespace GravityShift
             if (Mode == GameMode.Campaign) record = Progress.Complete(levelIndex, stars, time);
             else if (Mode == GameMode.Daily) Progress.CompleteDaily();
             else points += ScoreRules.EndlessPoints(depth, stars);
-            result.ShowWin(this, level, stars, saver, fast, flips, time, record);
+            int crystals = session.Crystals * (Mode == GameMode.Daily ? settings.dailyCrystals : 1);
+            Progress.Earn(crystals);
+            result.ShowWin(this, level, stars, saver, fast, flips, time, record, crystals);
         }
 
         void OnLost(bool byTime)

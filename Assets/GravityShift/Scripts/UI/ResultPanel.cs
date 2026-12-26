@@ -31,7 +31,7 @@ namespace GravityShift
 
         static string Clock(float s) => $"{(int)s / 60}:{s % 60:00.0}";
 
-        public void ShowWin(GameApp owner, Level level, int count, bool saver, bool fast, int flips, float time, bool record)
+        public void ShowWin(GameApp owner, Level level, int count, bool saver, bool fast, int flips, float time, bool record, int crystals)
         {
             app = owner;
             over = false;
@@ -46,8 +46,8 @@ namespace GravityShift
             goalFast.text = $"{Clock(time)}  <color=#8F88B8>máx. {Clock(level.parTime)}</color>";
             checkSaver.color = saver ? On : Off;
             checkFast.color = fast ? On : Off;
-            points.SetActive(endless);
-            pointsText.text = $"{app.Points} puntos";
+            points.SetActive(true);
+            pointsText.text = endless ? $"{app.Points} puntos\n<size=60%>+{crystals} cristales</size>" : $"+{crystals} cristales";
             replay.gameObject.SetActive(!endless);
             nextLabel.text = app.Mode == GameMode.Daily ? "Volver" : "Siguiente";
             confetti.Burst(count * 22);

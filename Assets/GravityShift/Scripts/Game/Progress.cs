@@ -21,6 +21,12 @@ namespace GravityShift
             public string dailyDone = "";
             public int dailyStreak;
             public bool sound = true, music = true, effects = true;
+            public int crystals;
+            public bool crystalsCounted;
+            public List<string> owned = new List<string>();
+            public List<string> upgrades = new List<string>(); // el traje aparece una vez por mejora
+            public List<string> worn = new List<string>();     // un id por CosmeticKind
+            public bool buttons, knowsMove, knowsFlip;
         }
 
         static Data data;
@@ -28,15 +34,23 @@ namespace GravityShift
 
         static Data Load()
         {
-            try { return JsonUtility.FromJson<Data>(PlayerPrefs.GetString(Key, "{}")) ?? new Data(); }
-            catch (ArgumentException) { return new Data(); }
+            Data d;
+            try { d = JsonUtility.FromJson<Data>(PlayerPrefs.GetString(Key, "{}")) ?? new Data(); }
+            catch (ArgumentException) { d = new Data(); }
+            if (!d.crystalsCounted)
+            {
+                // Partidas anteriores al vestuario: reciben los cristales de los niveles ya superados.
+                foreach (int s in d.stars) if (s > 0) d.crystals += 3;
+                d.crystalsCounted = true;
+            }
+            return d;
         }
 
         /// <summary>Empieza de cero y no guarda nada en el dispositivo (para las pruebas).</summary>
         public static bool InMemory
         {
             get => inMemory;
-            set { inMemory = value; data = value ? new Data() : null; }
+            set { inMemory = value; data = value ? new Data { crystalsCounted = true } : null; }
         }
         static bool inMemory;
 
@@ -93,11 +107,66 @@ namespace GravityShift
             Save();
         }
 
-        public static int Skin { get => D.skin; set { D.skin = value; Save(); } }
+        // ---------- Vestuario ----------
+
+        // Los seis robots de la primera versión se guardaban por posición.
+        static readonly string[] OldSkins = { "chispa", "menta", "coral", "uva", "limon", "nebula" };
+
+        public static int Crystals => D.crystals;
+        public static void Earn(int amount) { D.crystals += amount; Save(); }
+
+        public static bool Unlocked(Cosmetic item) =>
+            item.price > 0 ? D.owned.Contains(item.id) : TotalStars >= item.stars;
+
+        public static bool Buy(Cosmetic item)
+        {
+            if (Unlocked(item) || item.price <= 0 || D.crystals < item.price) return false;
+            D.crystals -= item.price;
+            D.owned.Add(item.id);
+            Save();
+            return true;
+        }
+
+        public static int SuitLevel(string suit)
+        {
+            int n = 0;
+            foreach (string s in D.upgrades) if (s == suit) n++;
+            return Mathf.Min(n, Wardrobe.MaxLevel);
+        }
+
+        public static bool Upgrade(string suit, int price)
+        {
+            if (SuitLevel(suit) >= Wardrobe.MaxLevel || D.crystals < price) return false;
+            D.crystals -= price;
+            D.upgrades.Add(suit);
+            Save();
+            return true;
+        }
+
+        public static string Worn(CosmeticKind kind)
+        {
+            int i = (int)kind;
+            if (i < D.worn.Count && !string.IsNullOrEmpty(D.worn[i])) return D.worn[i];
+            return kind == CosmeticKind.Suit ? OldSkins[Mathf.Clamp(D.skin, 0, OldSkins.Length - 1)] : "";
+        }
+
+        public static void Wear(CosmeticKind kind, string id)
+        {
+            while (D.worn.Count <= (int)kind) D.worn.Add("");
+            D.worn[(int)kind] = id;
+            Save();
+        }
+
+        // ---------- Ajustes ----------
+
+        /// <summary>Muestra flechas y botón de gravedad en lugar de los gestos.</summary>
+        public static bool Buttons { get => D.buttons; set { D.buttons = value; Save(); } }
+        public static bool KnowsMove { get => D.knowsMove; set { D.knowsMove = value; Save(); } }
+        public static bool KnowsFlip { get => D.knowsFlip; set { D.knowsFlip = value; Save(); } }
         public static bool Sound { get => D.sound; set { D.sound = value; Save(); } }
         public static bool Music { get => D.music; set { D.music = value; Save(); } }
         public static bool Effects { get => D.effects; set { D.effects = value; Save(); } }
 
-        public static void Erase() { data = new Data(); Save(); }
+        public static void Erase() { data = new Data { crystalsCounted = true }; Save(); }
     }
 }

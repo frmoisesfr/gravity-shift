@@ -226,7 +226,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GravityShift.Game::GravityShift.Level
   title: Primeros pasos
-  hint: Llega a los cristales. Pulsa GRAVEDAD para caminar por el techo y esquivar los pinchos.
+  hint: Recoge los cristales. Cambia la gravedad para caminar por el techo y esquivar los pinchos.
   width: 26
   height: 11
   energy: 3

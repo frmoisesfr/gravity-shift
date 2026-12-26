@@ -16,13 +16,22 @@ namespace GravityShift
         [Header("Horizontal")]
         [SerializeField] float landscapeHeight = 11f;
         [SerializeField] float landscapeLift = 0.086f;
+        [Header("Sin botones en pantalla: la sala ocupa más")]
+        [SerializeField] float gestureHeight = 9.7f;
+        [SerializeField] float gesturePortraitLift = 0.02f;
+        [Header("Vestuario: mitad del alto visible y sitio del robot en la pantalla")]
+        [SerializeField] float showcaseSize = 1.9f;
+        [SerializeField] float showcaseWidth = 2.9f;
+        [SerializeField] Vector2 showcaseLandscape = new Vector2(0.24f, 0.42f);
+        [SerializeField] Vector2 showcasePortrait = new Vector2(0.5f, 0.71f);
         [Header("Seguimiento")]
         [SerializeField] float lookAhead = 1.6f;
         [SerializeField] float smooth = 5f;
         [SerializeField] float mapWidth = 26f;
 
         Camera cam;
-        float minX, maxX, centerY, x, lead, shake, zoom, tilt, introTime, introFrom, introLength;
+        float minX, maxX, centerY, x, lead, shake, zoom, tilt, introTime, introFrom, introLength, showcase;
+        Vector2 showcasePoint;
         Action introDone;
         RobotMotor target;
 
@@ -30,6 +39,10 @@ namespace GravityShift
         public bool MapView { get; set; }
         /// <summary>Movimiento manual del mapa, de -1 a 1.</summary>
         public float MapPan { get; set; }
+        /// <summary>Encuadre amplio cuando no hay botones que dejar libres.</summary>
+        public bool Gestures { get; set; }
+        /// <summary>Punto que se enseña de cerca, o nada para el encuadre normal.</summary>
+        public Vector2? ShowcaseAt { get; set; }
         public bool InIntro => introTime < introLength;
 
         public void Frame(Level level, RobotMotor robot)
@@ -75,9 +88,11 @@ namespace GravityShift
             float dt = Time.unscaledDeltaTime;
             float aspect = Camera.aspect;
             bool portrait = aspect < 1;
-            float size = portrait ? portraitWidth / aspect * 0.5f : landscapeHeight * 0.5f;
+            bool wide = Gestures && target != null;
+            float roomHeight = wide ? gestureHeight : landscapeHeight;
+            float size = portrait ? portraitWidth / aspect * 0.5f : roomHeight * 0.5f;
             // Pantallas casi cuadradas: que siempre quepa la sala completa en altura.
-            size = Mathf.Max(size, landscapeHeight * 0.5f);
+            size = Mathf.Max(size, roomHeight * 0.5f);
             float mapSize = Mathf.Max(size, Mathf.Min(maxX - minX, mapWidth) / aspect * 0.5f);
             zoom = Mathf.MoveTowards(zoom, MapView ? 1 : 0, dt * 3);
             size = Mathf.Lerp(size, mapSize, Ease.InOut(zoom));
@@ -110,8 +125,22 @@ namespace GravityShift
             shake = Mathf.MoveTowards(shake, 0, dt * 0.7f);
             float n = Time.unscaledTime * 38;
             Vector2 jitter = new Vector2(Mathf.PerlinNoise(n, 0) - 0.5f, Mathf.PerlinNoise(0, n) - 0.5f) * shake * 2;
-            float lift = (portrait ? portraitLift : landscapeLift) * size * 2;
-            transform.position = new Vector3(view + jitter.x, centerY - lift + jitter.y, -10);
+            float lift = (portrait ? (wide ? gesturePortraitLift : portraitLift) : wide ? 0 : landscapeLift) * size * 2;
+            Vector2 center = new Vector2(view, centerY - lift);
+
+            // Primer plano del robot en el vestuario.
+            showcase = Mathf.MoveTowards(showcase, ShowcaseAt.HasValue ? 1 : 0, dt * 2.2f);
+            if (ShowcaseAt.HasValue) showcasePoint = ShowcaseAt.Value;
+            if (showcase > 0)
+            {
+                float close = portrait ? showcaseWidth / aspect * 0.5f : showcaseSize;
+                Vector2 spot = (portrait ? showcasePortrait : showcaseLandscape) - Vector2.one * 0.5f;
+                Vector2 near = showcasePoint - new Vector2(spot.x * aspect, spot.y) * close * 2;
+                float k = Ease.InOut(showcase);
+                center = Vector2.Lerp(center, near, k);
+                size = Mathf.Lerp(size, close, k);
+            }
+            transform.position = new Vector3(center.x + jitter.x, center.y + jitter.y, -10);
 
             float v = WorldFx.Vortex;
             tilt = v * Mathf.Sin(Time.time * 1.5f) * 5;

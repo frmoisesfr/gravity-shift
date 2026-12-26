@@ -1,0 +1,451 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7b16b26b804940a8a6293ca6306f13a, type: 3}
+  m_Name: Vestuario
+  m_EditorClassIdentifier: GravityShift.Game::GravityShift.Wardrobe
+  suits:
+  - id: chispa
+    name: Chispa
+    price: 0
+    stars: 0
+    color: {r: 0.21960784, g: 0.63529414, b: 1, a: 1}
+    accent: {r: 0.9137255, g: 0.95686275, b: 1, a: 1}
+    light: {r: 1, g: 0.827451, b: 0.3019608, a: 1}
+    visor: {r: 0.14901961, g: 0.20784314, b: 0.43137255, a: 1}
+    pattern: {fileID: 21300000, guid: e5a630d49fc0948ee83719a540ef4979, type: 3}
+  - id: menta
+    name: Menta
+    price: 0
+    stars: 6
+    color: {r: 0.20784314, g: 0.8392157, b: 0.6039216, a: 1}
+    accent: {r: 0.9490196, g: 1, b: 0.95686275, a: 1}
+    light: {r: 1, g: 0.9411765, b: 0.47843137, a: 1}
+    visor: {r: 0.11372549, g: 0.2901961, b: 0.32156864, a: 1}
+    pattern: {fileID: 21300000, guid: 275aa48d873b841898fc3dc46e05ed86, type: 3}
+  - id: abejita
+    name: Abejita
+    price: 30
+    stars: 0
+    color: {r: 1, g: 0.7882353, b: 0.15686275, a: 1}
+    accent: {r: 0.22745098, g: 0.17254902, b: 0.21176471, a: 1}
+    light: {r: 1, g: 0.9529412, b: 0.627451, a: 1}
+    visor: {r: 0.18039216, g: 0.14117648, b: 0.2, a: 1}
+    pattern: {fileID: 21300000, guid: a7514ee9676d04dc793023f2021553f9, type: 3}
+  - id: coral
+    name: Coral
+    price: 0
+    stars: 15
+    color: {r: 1, g: 0.43529412, b: 0.38039216, a: 1}
+    accent: {r: 1, g: 0.9411765, b: 0.8784314, a: 1}
+    light: {r: 0.49019608, g: 0.9411765, b: 1, a: 1}
+    visor: {r: 0.2901961, g: 0.13725491, b: 0.3137255, a: 1}
+    pattern: {fileID: 21300000, guid: 67a202f1a1a4f4005be60f8e80130635, type: 3}
+  - id: panda
+    name: Panda
+    price: 45
+    stars: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    accent: {r: 0.20392157, g: 0.22745098, b: 0.32156864, a: 1}
+    light: {r: 0.56078434, g: 0.9529412, b: 1, a: 1}
+    visor: {r: 0.13725491, g: 0.15686275, b: 0.25882354, a: 1}
+    pattern: {fileID: 21300000, guid: ef1dd1e0550684380ae34f42e10827a4, type: 3}
+  - id: uva
+    name: Uva
+    price: 0
+    stars: 27
+    color: {r: 0.627451, g: 0.42352942, b: 1, a: 1}
+    accent: {r: 1, g: 0.81960785, b: 0.9411765, a: 1}
+    light: {r: 1, g: 0.5411765, b: 0.81960785, a: 1}
+    visor: {r: 0.20392157, g: 0.1254902, b: 0.41960785, a: 1}
+    pattern: {fileID: 21300000, guid: 94846b2ba24754e10bd70ac801b69a2d, type: 3}
+  - id: tigre
+    name: Tigre
+    price: 60
+    stars: 0
+    color: {r: 1, g: 0.5686275, b: 0.1882353, a: 1}
+    accent: {r: 0.2901961, g: 0.14901961, b: 0.1254902, a: 1}
+    light: {r: 1, g: 0.9411765, b: 0.47843137, a: 1}
+    visor: {r: 0.22745098, g: 0.10980392, b: 0.17254902, a: 1}
+    pattern: {fileID: 21300000, guid: eefaf8253c03149e08e1c9f4fc3e401b, type: 3}
+  - id: limon
+    name: "Lim\xF3n"
+    price: 0
+    stars: 42
+    color: {r: 1, g: 0.8156863, b: 0.18039216, a: 1}
+    accent: {r: 1, g: 0.47843137, b: 0.23921569, a: 1}
+    light: {r: 1, g: 0.41960785, b: 0.2901961, a: 1}
+    visor: {r: 0.2901961, g: 0.1882353, b: 0.09411765, a: 1}
+    pattern: {fileID: 21300000, guid: 944b0d31e2be948f38876d8de5b3d7b5, type: 3}
+  - id: ardiente
+    name: Ardiente
+    price: 80
+    stars: 0
+    color: {r: 0.9098039, g: 0.20784314, b: 0.24705882, a: 1}
+    accent: {r: 1, g: 0.70980394, b: 0.18039216, a: 1}
+    light: {r: 1, g: 0.8784314, b: 0.3019608, a: 1}
+    visor: {r: 0.22745098, g: 0.0627451, b: 0.15686275, a: 1}
+    pattern: {fileID: 21300000, guid: 348522b57a4e7458296c833e180044ae, type: 3}
+  - id: nebula
+    name: "N\xE9bula"
+    price: 0
+    stars: 60
+    color: {r: 0.20392157, g: 0.23529412, b: 0.5254902, a: 1}
+    accent: {r: 0.62352943, g: 0.9607843, b: 1, a: 1}
+    light: {r: 0.49019608, g: 1, b: 0.9098039, a: 1}
+    visor: {r: 0.09411765, g: 0.101960786, b: 0.28235295, a: 1}
+    pattern: {fileID: 21300000, guid: 94846b2ba24754e10bd70ac801b69a2d, type: 3}
+  - id: cosmonauta
+    name: Cosmonauta
+    price: 100
+    stars: 0
+    color: {r: 0.95686275, g: 0.96862745, b: 1, a: 1}
+    accent: {r: 1, g: 0.47843137, b: 0.18039216, a: 1}
+    light: {r: 0.37254903, g: 0.9411765, b: 1, a: 1}
+    visor: {r: 0.72156864, g: 0.41568628, b: 0.078431375, a: 1}
+    pattern: {fileID: 21300000, guid: 67a202f1a1a4f4005be60f8e80130635, type: 3}
+  - id: dorado
+    name: Dorado
+    price: 160
+    stars: 0
+    color: {r: 1, g: 0.75686276, b: 0.22745098, a: 1}
+    accent: {r: 1, g: 0.9529412, b: 0.72156864, a: 1}
+    light: {r: 1, g: 1, b: 1, a: 1}
+    visor: {r: 0.3529412, g: 0.16470589, b: 0.0627451, a: 1}
+    pattern: {fileID: 21300000, guid: e5a630d49fc0948ee83719a540ef4979, type: 3}
+  hats:
+  - id: 
+    name: Sin gorro
+    price: 0
+    stars: 0
+    sprite: {fileID: 0}
+    hidesAntenna: 0
+  - id: hat_sprout
+    name: Brote
+    price: 15
+    stars: 0
+    sprite: {fileID: 21300000, guid: 9b7607a8219a3441bb9f59d78af6f953, type: 3}
+    hidesAntenna: 1
+  - id: hat_bow
+    name: Lazo
+    price: 20
+    stars: 0
+    sprite: {fileID: 21300000, guid: f4df0ecbb131043f3b3d4518bbd74f48, type: 3}
+    hidesAntenna: 0
+  - id: hat_festive
+    name: Festivo
+    price: 20
+    stars: 0
+    sprite: {fileID: 21300000, guid: 8bee45b84d8304434b2870ca5a6e8a3a, type: 3}
+    hidesAntenna: 1
+  - id: hat_propeller
+    name: "H\xE9lice"
+    price: 30
+    stars: 0
+    sprite: {fileID: 21300000, guid: 22a8d55bd727d4f76bdb3b4518251eba, type: 3}
+    hidesAntenna: 1
+  - id: hat_cat
+    name: Gatito
+    price: 35
+    stars: 0
+    sprite: {fileID: 21300000, guid: d4f0296fbaf5748a5b562563b7314f73, type: 3}
+    hidesAntenna: 0
+  - id: hat_viking
+    name: Vikingo
+    price: 50
+    stars: 0
+    sprite: {fileID: 21300000, guid: 615e4e90269fb443ba218d912ca0c838, type: 3}
+    hidesAntenna: 1
+  - id: hat_wizard
+    name: Mago
+    price: 65
+    stars: 0
+    sprite: {fileID: 21300000, guid: 8e8d1d2c3f80e46ca9b808b1720917cf, type: 3}
+    hidesAntenna: 1
+  - id: hat_halo
+    name: Aureola
+    price: 0
+    stars: 36
+    sprite: {fileID: 21300000, guid: dc00934a3ed7a4330b57b754e0373fcd, type: 3}
+    hidesAntenna: 1
+  - id: hat_crown
+    name: Corona
+    price: 0
+    stars: 72
+    sprite: {fileID: 21300000, guid: 03dfe4f60a1bd4eb593335ebe131028f, type: 3}
+    hidesAntenna: 1
+  eyes:
+  - id: 
+    name: Curiosos
+    price: 0
+    stars: 0
+    open: {fileID: 21300000, guid: 138c99c945aae4d499848ba6d873bb5a, type: 3}
+    happy: {fileID: 21300000, guid: 477205f27cdef4db3a438f85075f3b6d, type: 3}
+  - id: eyes_cat
+    name: Felinos
+    price: 20
+    stars: 0
+    open: {fileID: 21300000, guid: 4649ee115cf654b18ad16ee76170cbe2, type: 3}
+    happy: {fileID: 21300000, guid: 09ef63f620766460fa1c435a6816b8ab, type: 3}
+  - id: eyes_sleepy
+    name: Tranquilos
+    price: 20
+    stars: 0
+    open: {fileID: 21300000, guid: 084e0d5eca7854facba37476643e3e7b, type: 3}
+    happy: {fileID: 21300000, guid: 7919f0a2e585841028c29fb1babd21de, type: 3}
+  - id: eyes_pixel
+    name: "P\xEDxel"
+    price: 30
+    stars: 0
+    open: {fileID: 21300000, guid: 0e171dc71c7274386af95b857c0c9151, type: 3}
+    happy: {fileID: 21300000, guid: 4ed28954fced747d29a4d398ef98e8de, type: 3}
+  - id: eyes_star
+    name: Estrella
+    price: 40
+    stars: 0
+    open: {fileID: 21300000, guid: 67d0780c28c174822b19026946558e55, type: 3}
+    happy: {fileID: 21300000, guid: 6d4e9655324154bff918c9bf8dda3a79, type: 3}
+  - id: eyes_heart
+    name: "Coraz\xF3n"
+    price: 40
+    stars: 0
+    open: {fileID: 21300000, guid: 4d27e409955bb4611a865fd7579a474d, type: 3}
+    happy: {fileID: 21300000, guid: 7b98493dd06ee43edad55adf4d0f98a1, type: 3}
+  trails:
+  - id: 
+    name: Destello
+    price: 0
+    stars: 0
+    suitColors: 1
+    gradient:
+      serializedVersion: 2
+      key0: {r: 1, g: 1, b: 1, a: 1}
+      key1: {r: 1, g: 1, b: 1, a: 1}
+      key2: {r: 0, g: 0, b: 0, a: 0}
+      key3: {r: 0, g: 0, b: 0, a: 0}
+      key4: {r: 0, g: 0, b: 0, a: 0}
+      key5: {r: 0, g: 0, b: 0, a: 0}
+      key6: {r: 0, g: 0, b: 0, a: 0}
+      key7: {r: 0, g: 0, b: 0, a: 0}
+      ctime0: 0
+      ctime1: 65535
+      ctime2: 0
+      ctime3: 0
+      ctime4: 0
+      ctime5: 0
+      ctime6: 0
+      ctime7: 0
+      atime0: 0
+      atime1: 65535
+      atime2: 0
+      atime3: 0
+      atime4: 0
+      atime5: 0
+      atime6: 0
+      atime7: 0
+      m_Mode: 0
+      m_ColorSpace: -1
+      m_NumColorKeys: 2
+      m_NumAlphaKeys: 2
+    particle: {fileID: 0}
+    particleColor: {r: 1, g: 1, b: 1, a: 1}
+    width: 0.55
+  - id: trail_petals
+    name: "P\xE9talos"
+    price: 20
+    stars: 0
+    suitColors: 0
+    gradient:
+      serializedVersion: 2
+      key0: {r: 1, g: 0.81960785, b: 0.91764706, a: 0.95}
+      key1: {r: 1, g: 0.47843137, b: 0.7490196, a: 0.7}
+      key2: {r: 0, g: 0, b: 0, a: 0}
+      key3: {r: 0, g: 0, b: 0, a: 0}
+      key4: {r: 0, g: 0, b: 0, a: 0}
+      key5: {r: 0, g: 0, b: 0, a: 0}
+      key6: {r: 0, g: 0, b: 0, a: 0}
+      key7: {r: 0, g: 0, b: 0, a: 0}
+      ctime0: 0
+      ctime1: 65535
+      ctime2: 0
+      ctime3: 0
+      ctime4: 0
+      ctime5: 0
+      ctime6: 0
+      ctime7: 0
+      atime0: 0
+      atime1: 32768
+      atime2: 65535
+      atime3: 0
+      atime4: 0
+      atime5: 0
+      atime6: 0
+      atime7: 0
+      m_Mode: 0
+      m_ColorSpace: -1
+      m_NumColorKeys: 2
+      m_NumAlphaKeys: 3
+    particle: {fileID: 21300000, guid: 7e1d36837089f44108a2a5a229dfea11, type: 3}
+    particleColor: {r: 1, g: 0.7019608, b: 0.8627451, a: 1}
+    width: 0.35
+  - id: trail_bubbles
+    name: Burbujas
+    price: 25
+    stars: 0
+    suitColors: 0
+    gradient:
+      serializedVersion: 2
+      key0: {r: 0.7411765, g: 0.9647059, b: 1, a: 0.95}
+      key1: {r: 0.30980393, g: 0.72156864, b: 1, a: 0.7}
+      key2: {r: 0, g: 0, b: 0, a: 0}
+      key3: {r: 0, g: 0, b: 0, a: 0}
+      key4: {r: 0, g: 0, b: 0, a: 0}
+      key5: {r: 0, g: 0, b: 0, a: 0}
+      key6: {r: 0, g: 0, b: 0, a: 0}
+      key7: {r: 0, g: 0, b: 0, a: 0}
+      ctime0: 0
+      ctime1: 65535
+      ctime2: 0
+      ctime3: 0
+      ctime4: 0
+      ctime5: 0
+      ctime6: 0
+      ctime7: 0
+      atime0: 0
+      atime1: 32768
+      atime2: 65535
+      atime3: 0
+      atime4: 0
+      atime5: 0
+      atime6: 0
+      atime7: 0
+      m_Mode: 0
+      m_ColorSpace: -1
+      m_NumColorKeys: 2
+      m_NumAlphaKeys: 3
+    particle: {fileID: 21300000, guid: 5769bef3e1f0f4fccbd737255a687092, type: 3}
+    particleColor: {r: 0.7411765, g: 0.9647059, b: 1, a: 1}
+    width: 0.3
+  - id: trail_stars
+    name: Estrellas
+    price: 35
+    stars: 0
+    suitColors: 0
+    gradient:
+      serializedVersion: 2
+      key0: {r: 1, g: 0.9529412, b: 0.6509804, a: 0.95}
+      key1: {r: 1, g: 0.70980394, b: 0.18039216, a: 0.7}
+      key2: {r: 0, g: 0, b: 0, a: 0}
+      key3: {r: 0, g: 0, b: 0, a: 0}
+      key4: {r: 0, g: 0, b: 0, a: 0}
+      key5: {r: 0, g: 0, b: 0, a: 0}
+      key6: {r: 0, g: 0, b: 0, a: 0}
+      key7: {r: 0, g: 0, b: 0, a: 0}
+      ctime0: 0
+      ctime1: 65535
+      ctime2: 0
+      ctime3: 0
+      ctime4: 0
+      ctime5: 0
+      ctime6: 0
+      ctime7: 0
+      atime0: 0
+      atime1: 32768
+      atime2: 65535
+      atime3: 0
+      atime4: 0
+      atime5: 0
+      atime6: 0
+      atime7: 0
+      m_Mode: 0
+      m_ColorSpace: -1
+      m_NumColorKeys: 2
+      m_NumAlphaKeys: 3
+    particle: {fileID: 21300000, guid: 2fc9fa1b86bc04f06a2ed9c16df680eb, type: 3}
+    particleColor: {r: 1, g: 0.89411765, b: 0.36078432, a: 1}
+    width: 0.4
+  - id: trail_fire
+    name: Fuego
+    price: 45
+    stars: 0
+    suitColors: 0
+    gradient:
+      serializedVersion: 2
+      key0: {r: 1, g: 0.9411765, b: 0.47843137, a: 0.95}
+      key1: {r: 1, g: 0.5411765, b: 0.18039216, a: 0.7}
+      key2: {r: 0.9098039, g: 0.20784314, b: 0.24705882, a: 0}
+      key3: {r: 0, g: 0, b: 0, a: 0}
+      key4: {r: 0, g: 0, b: 0, a: 0}
+      key5: {r: 0, g: 0, b: 0, a: 0}
+      key6: {r: 0, g: 0, b: 0, a: 0}
+      key7: {r: 0, g: 0, b: 0, a: 0}
+      ctime0: 0
+      ctime1: 32768
+      ctime2: 65535
+      ctime3: 0
+      ctime4: 0
+      ctime5: 0
+      ctime6: 0
+      ctime7: 0
+      atime0: 0
+      atime1: 32768
+      atime2: 65535
+      atime3: 0
+      atime4: 0
+      atime5: 0
+      atime6: 0
+      atime7: 0
+      m_Mode: 0
+      m_ColorSpace: -1
+      m_NumColorKeys: 3
+      m_NumAlphaKeys: 3
+    particle: {fileID: 21300000, guid: 716aca9462c2b42ca8f6c661b3b9545f, type: 3}
+    particleColor: {r: 1, g: 0.5411765, b: 0.18039216, a: 1}
+    width: 0.75
+  - id: trail_rainbow
+    name: "Arco\xEDris"
+    price: 60
+    stars: 0
+    suitColors: 0
+    gradient:
+      serializedVersion: 2
+      key0: {r: 1, g: 0.36078432, b: 0.43137255, a: 0.95}
+      key1: {r: 1, g: 0.7607843, b: 0.23921569, a: 0.7}
+      key2: {r: 0.35686275, g: 0.8901961, b: 0.41960785, a: 0}
+      key3: {r: 0.20784314, g: 0.7764706, b: 1, a: 0}
+      key4: {r: 0.6901961, g: 0.42352942, b: 1, a: 0}
+      key5: {r: 0, g: 0, b: 0, a: 0}
+      key6: {r: 0, g: 0, b: 0, a: 0}
+      key7: {r: 0, g: 0, b: 0, a: 0}
+      ctime0: 0
+      ctime1: 16384
+      ctime2: 32768
+      ctime3: 49151
+      ctime4: 65535
+      ctime5: 0
+      ctime6: 0
+      ctime7: 0
+      atime0: 0
+      atime1: 32768
+      atime2: 65535
+      atime3: 0
+      atime4: 0
+      atime5: 0
+      atime6: 0
+      atime7: 0
+      m_Mode: 0
+      m_ColorSpace: -1
+      m_NumColorKeys: 5
+      m_NumAlphaKeys: 3
+    particle: {fileID: 21300000, guid: 8e77e89a694754ae4a4d63c49684e990, type: 3}
+    particleColor: {r: 1, g: 1, b: 1, a: 1}
+    width: 0.8
+  upgradePrices: 280000005a000000i

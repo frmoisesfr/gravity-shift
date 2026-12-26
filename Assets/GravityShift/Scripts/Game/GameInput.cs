@@ -5,8 +5,8 @@ using UnityEngine.InputSystem;
 namespace GravityShift
 {
     /// <summary>
-    /// Reúne teclado, mando y botones táctiles. Los botones de la interfaz llaman a
-    /// PressLeft/PressRight; FlipGravity() está en el componente GravityController del robot.
+    /// Reúne teclado, mando, gestos y botones táctiles. Deslizar llama a Steer y los botones de la
+    /// interfaz a PressLeft/PressRight; FlipGravity() está en el componente GravityController del robot.
     /// </summary>
     public sealed class GameInput : MonoBehaviour
     {
@@ -14,6 +14,7 @@ namespace GravityShift
 
         InputAction move, flip, restart, pause, map;
         bool left, right;
+        float steer;
 
         public event Action Flip, Restart, Pause, Map;
         /// <summary>Si tiene valor sustituye a los mandos (demostraciones y pruebas).</summary>
@@ -27,6 +28,7 @@ namespace GravityShift
                 float v = move.ReadValue<float>();
                 if (left) v -= 1;
                 if (right) v += 1;
+                v += steer;
                 return Mathf.Clamp(v, -1, 1);
             }
         }
@@ -69,6 +71,8 @@ namespace GravityShift
 
         public void PressLeft(bool down) => left = down;
         public void PressRight(bool down) => right = down;
-        public void ReleaseAll() => left = right = false;
+        /// <summary>Dirección del gesto de deslizar, de -1 a 1. MovePad la envía en cada fotograma.</summary>
+        public void Steer(float value) => steer = value;
+        public void ReleaseAll() { left = right = false; steer = 0; }
     }
 }

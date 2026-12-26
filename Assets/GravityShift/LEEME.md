@@ -6,9 +6,12 @@ Abre `Scenes/GravityShift.unity` y pulsa Play. Todo el juego está en la carpeta
 
 | Acción | Táctil | Teclado | Mando |
 |---|---|---|---|
-| Moverse | Izquierda / Derecha | A D, flechas | Palanca o cruceta |
-| Cambiar la gravedad | Gravedad | Espacio | Botón inferior |
+| Moverse | Deslizar en la mitad izquierda | A D, flechas | Palanca o cruceta |
+| Cambiar la gravedad | Tocar en la mitad derecha | Espacio | Botón inferior |
 | Reiniciar, mapa, pausa | Botones superiores | R, M, Esc | Ver `Settings/Controles.inputactions` |
+
+En **Ajustes → Botones en pantalla** se vuelve a las flechas y al botón «Gravedad». La sensibilidad del gesto está en
+`MovePad` (`Prefabs/UI/Partida`, objeto `Gestos/Zona de movimiento`): zona muerta, recorrido y velocidad mínima.
 
 ## Jerarquía de la escena
 
@@ -21,7 +24,9 @@ Abre `Scenes/GravityShift.unity` y pulsa Play. Todo el juego está en la carpeta
 
 | Quiero cambiar… | Está en… |
 |---|---|
-| Velocidad, gravedad, energía, estrellas por mundo, robots | `Settings/AjustesDeJuego` |
+| Velocidad, gravedad, energía, estrellas por mundo, cristales del reto | `Settings/AjustesDeJuego` |
+| Trajes, gorros, ojos, estelas y sus precios | `Settings/Vestuario` |
+| Piezas y animación del robot | `Prefabs/Player` (componente `RobotView`) |
 | Colores, terreno, fondos, adornos y música de un mundo | `Settings/Mundos/*` |
 | Orden de mundos y niveles | `Settings/Catalogo` |
 | Piezas que usan los niveles | `Prefabs/Level` y `Settings/KitDePiezas` |
@@ -36,9 +41,17 @@ Cada elemento con dos colocaciones (vertical y horizontal) lleva el componente `
 
 El prefab `Player/Robot` lleva el componente `GravityController`. Su método público `FlipGravity()` no tiene
 parámetros: arrástralo al evento `On Click` de un botón o a una acción de entrada. En la escena ya está conectado al
-botón «Gravedad» (`INTERFAZ/…/Partida/Mando de gravedad`) y a la acción «Gravedad» de los controles.
+gesto de tocar (`INTERFAZ/…/Partida/Gestos/Zona de gravedad`, evento `On Tap`), al botón «Gravedad»
+(`…/Partida/Mando de gravedad`) y a la acción «Gravedad» de los controles.
 
 `GravityController` también avisa con los eventos `Flipped`, `EnergyChanged` y `Denied`.
+
+## Vestuario
+
+`Settings/Vestuario` es una lista por categoría. Para añadir un artículo, duplica un elemento, cambia el `id` (único
+entre todas las categorías, y no se toca después: es lo que se guarda) y elige colores o dibujo. Con `price` mayor
+que 0 se compra con cristales; con `price` 0 se abre al reunir `stars` estrellas. Los trajes tienen dos mejoras
+(`upgradePrices`): piezas doradas y aura. El mismo robot se dibuja en el juego (`RobotView`) y en las tarjetas (`RobotPortrait`).
 
 ## Editar niveles
 
@@ -72,7 +85,8 @@ Un nivel admite como máximo 10 cristales y celdas en total.
 ## Progresión
 
 - Tres estrellas por nivel: terminar, no pasar del número mínimo de cambios y llegar antes del tiempo meta.
-- Las estrellas abren mundos y robots.
+- Las estrellas abren mundos y algunos artículos del vestuario; los cristales recogidos compran el resto y las mejoras.
+- Los cristales solo se consiguen jugando: no hay compras con dinero.
 - **Sin fin**: niveles generados cada vez más difíciles, con tres vidas.
 - **Reto diario**: un nivel contrarreloj, igual para todos ese día.
 
@@ -83,8 +97,8 @@ Los niveles generados se comprueban con el analizador (`Scripts/Core/LevelSolver
 **Window → General → Test Runner**
 
 - EditMode: todos los niveles y los generados tienen solución.
-- PlayMode: un piloto automático completa los 24 niveles, 8 niveles sin fin y el reto diario con la física real. Tarda
-  unos dos minutos y medio, y no toca el progreso guardado.
+- PlayMode: un piloto automático completa los 24 niveles, 8 niveles sin fin y el reto diario con la física real. Otras
+  pruebas usan los gestos con dedos simulados y compran en el vestuario. Tardan unos tres minutos y no tocan el progreso guardado.
 
 ## Publicar
 

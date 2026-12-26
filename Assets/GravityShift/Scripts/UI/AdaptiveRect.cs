@@ -17,6 +17,7 @@ namespace GravityShift
         const float FullAspect = 1.7f;
 
         public Pose portrait, landscape;
+        [Tooltip("No reducir en pantallas casi cuadradas")] public bool keepSize;
         int width, height;
 
         void OnEnable() => width = 0;
@@ -29,7 +30,7 @@ namespace GravityShift
             bool wide = width > height;
             Pose p = wide ? landscape : portrait;
             // En tabletas y ventanas casi cuadradas se reduce para que nada se pise.
-            float fit = wide ? Mathf.Min(1, width / (height * FullAspect)) : 1;
+            float fit = wide && !keepSize ? Mathf.Min(1, width / (height * FullAspect)) : 1;
             var rt = (RectTransform)transform;
             rt.anchorMin = p.anchorMin;
             rt.anchorMax = p.anchorMax;

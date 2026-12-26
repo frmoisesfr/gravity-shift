@@ -721,6 +721,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1936821173}
     m_Modifications:
+    - target: {fileID: 831634839126828383, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onMove.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 831634839126828383, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onMove.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1342416199}
+    - target: {fileID: 831634839126828383, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onMove.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 831634839126828383, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onMove.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: Steer
+      objectReference: {fileID: 0}
+    - target: {fileID: 831634839126828383, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onMove.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: GravityShift.GameInput, GravityShift.Game
+      objectReference: {fileID: 0}
     - target: {fileID: 982840006275939585, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
       propertyPath: onPress.m_PersistentCalls.m_Calls.Array.size
       value: 1
@@ -739,6 +759,26 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 982840006275939585, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
       propertyPath: onPress.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: GravityShift.GravityController, GravityShift.Game
+      objectReference: {fileID: 0}
+    - target: {fileID: 1010215821659520957, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onTap.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1010215821659520957, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onTap.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1829445735}
+    - target: {fileID: 1010215821659520957, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onTap.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1010215821659520957, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onTap.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: FlipGravity
+      objectReference: {fileID: 0}
+    - target: {fileID: 1010215821659520957, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onTap.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
       value: GravityShift.GravityController, GravityShift.Game
       objectReference: {fileID: 0}
     - target: {fileID: 2267580863978473775, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
@@ -828,6 +868,26 @@ PrefabInstance:
     - target: {fileID: 5750631328530873734, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6461551665017371988, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onTap.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6461551665017371988, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onTap.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1829445735}
+    - target: {fileID: 6461551665017371988, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onTap.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6461551665017371988, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onTap.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: FlipGravity
+      objectReference: {fileID: 0}
+    - target: {fileID: 6461551665017371988, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onTap.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: GravityShift.GravityController, GravityShift.Game
       objectReference: {fileID: 0}
     - target: {fileID: 8019320395317562404, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
       propertyPath: m_Pivot.x
@@ -933,6 +993,26 @@ PrefabInstance:
       propertyPath: m_TargetGraphic
       value: 
       objectReference: {fileID: 405228415}
+    - target: {fileID: 8763130326326718160, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onMove.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8763130326326718160, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onMove.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1342416199}
+    - target: {fileID: 8763130326326718160, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onMove.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8763130326326718160, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onMove.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: Steer
+      objectReference: {fileID: 0}
+    - target: {fileID: 8763130326326718160, guid: 160a7efa8c988431697d68d3415d73fc, type: 3}
+      propertyPath: onMove.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: GravityShift.GameInput, GravityShift.Game
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1266,6 +1346,12 @@ MonoBehaviour:
   portraitLift: 0.06
   landscapeHeight: 11
   landscapeLift: 0.086
+  gestureHeight: 9.7
+  gesturePortraitLift: 0.02
+  showcaseSize: 1.9
+  showcaseWidth: 2.9
+  showcaseLandscape: {x: 0.24, y: 0.42}
+  showcasePortrait: {x: 0.5, y: 0.71}
   lookAhead: 1.6
   smooth: 5
   mapWidth: 26
@@ -1770,7 +1856,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3698887552848017450, guid: 877e33367190c419a93519f476a28bd8, type: 3}
       propertyPath: m_Name
-      value: Robots
+      value: Vestuario
       objectReference: {fileID: 0}
     - target: {fileID: 3698887552848017450, guid: 877e33367190c419a93519f476a28bd8, type: 3}
       propertyPath: m_IsActive

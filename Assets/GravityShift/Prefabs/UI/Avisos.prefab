@@ -117,9 +117,10 @@ MonoBehaviour:
     anchorMin: {x: 0.5, y: 0}
     anchorMax: {x: 0.5, y: 0}
     pivot: {x: 0.5, y: 0}
-    position: {x: 73, y: 60}
-    size: {x: 880, y: 150}
+    position: {x: 73, y: 14}
+    size: {x: 880, y: 122}
     scale: 1
+  keepSize: 0
 --- !u!222 &7279217498961217699
 CanvasRenderer:
   m_ObjectHideFlags: 0

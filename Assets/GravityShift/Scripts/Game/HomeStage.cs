@@ -20,10 +20,13 @@ namespace GravityShift
         int world, sign = -1;
 
         public RobotView Puppet => puppet;
+        /// <summary>Acerca la cámara al robot y lo deja en el suelo, para el vestuario.</summary>
+        public bool Showcase { get; set; }
 
         public void Show()
         {
             gameObject.SetActive(true);
+            Showcase = false;
             Sfx.PlayMusic(music);
             x = 0;
             y = 2.45f;
@@ -32,12 +35,14 @@ namespace GravityShift
             nextWorld = worldSeconds;
             WorldFx.SetRoom(2, 9);
             cam.FrameStage(0, 11);
+            puppet.transform.position = new Vector3(x, y, 0);
+            puppet.ClearTrail();
             Apply(Random.Range(0, 3));
             for (int i = 0; i < decor.Length; i++) decor[i].transform.position = new Vector3((i - decor.Length / 2) * Spacing, 0, 0);
             Decor.Watched = puppet.transform;
         }
 
-        public void Hide() { gameObject.SetActive(false); Decor.Watched = null; }
+        public void Hide() { gameObject.SetActive(false); cam.ShowcaseAt = null; Decor.Watched = null; }
 
         void Apply(int index)
         {
@@ -53,7 +58,7 @@ namespace GravityShift
         {
             float dt = Time.deltaTime;
             x += walkSpeed * dt;
-            nextFlip -= dt;
+            nextFlip = Showcase ? (sign > 0 ? 0 : 1.5f) : nextFlip - dt;
             nextWorld -= dt;
             if (nextFlip <= 0)
             {
@@ -78,6 +83,8 @@ namespace GravityShift
             puppet.PuppetSpeed = walkSpeed;
             puppet.PuppetGrounded = Mathf.Approximately(y, goal);
             puppet.transform.position = new Vector3(x, y, 0);
+
+            cam.ShowcaseAt = Showcase ? new Vector2(x, y) : (Vector2?)null;
 
             // El suelo y los adornos se recolocan para que el paseo no termine nunca.
             cam.ScrollStage(walkSpeed * dt);

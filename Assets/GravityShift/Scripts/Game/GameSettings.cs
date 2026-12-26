@@ -25,19 +25,13 @@ namespace GravityShift
         [Header("Sin fin")]
         public int endlessLives = 3;
 
+        [Header("Reto diario")]
+        [Tooltip("Multiplica los cristales ganados")] public int dailyCrystals = 3;
+
         [Header("Estrellas para abrir cada mundo")]
         public int[] worldStars = { 0, 5, 12, 20, 28, 38 };
 
-        [Header("Robots")]
-        public RobotSkin[] skins;
-    }
-
-    [System.Serializable]
-    public struct RobotSkin
-    {
-        public string name;
-        public Color color;
-        public Color light;
-        public int stars;
+        [Header("Aspectos del robot")]
+        public Wardrobe wardrobe;
     }
 }

@@ -17,6 +17,10 @@ namespace GravityShift
         [SerializeField] RectTransform restart;
         [SerializeField] Button skipIntro;
         [SerializeField] GameObject playControls, flipControl, mapBadge;
+        [SerializeField] CanvasGroup gestures;
+        [SerializeField] GestureGuide guide;
+        FlipPad flipPad;
+        [SerializeField] Image vortexBar;
 
         [Header("Cartel del nivel")]
         [SerializeField] RectTransform banner;
@@ -27,6 +31,7 @@ namespace GravityShift
         int shownCrystals = -1, shownEnergy = -1, shownTime = -1;
         float arrow, pulse;
         Color energyColor;
+        bool buttons, mapMode;
 
         public void Bind(GameApp owner)
         {
@@ -36,7 +41,9 @@ namespace GravityShift
             app.Session.Restarted += () => { pulse = 0; Refresh(); };
             app.Robot.Gravity.EnergyChanged += Refresh;
             app.Robot.Gravity.Denied += _ => Pop(energyChip, 1.35f);
+            guide.Bind(app.Input, app.Robot.Gravity);
             skipIntro.onClick.AddListener(app.SkipIntro);
+            flipPad = gestures.GetComponentInChildren<FlipPad>(true);
         }
 
         public void Open(WorldTheme theme)
@@ -50,8 +57,23 @@ namespace GravityShift
 
         public void SetMapMode(bool on)
         {
+            mapMode = on;
             mapBadge.SetActive(on);
-            flipControl.SetActive(!on);
+            ShowControls();
+        }
+
+        /// <summary>Con botones se ven las flechas; sin ellos se juega con gestos.</summary>
+        public void SetButtons(bool on)
+        {
+            buttons = on;
+            ShowControls();
+        }
+
+        void ShowControls()
+        {
+            playControls.SetActive(buttons);
+            flipControl.SetActive(buttons && !mapMode);
+            gestures.gameObject.SetActive(!buttons);
         }
 
         public void PulseRestart() => pulse = 6;
@@ -97,6 +119,12 @@ namespace GravityShift
             if (level == null) return;
             skipIntro.gameObject.SetActive(!app.Session.Running && Visible && app.Session.Elapsed <= 0);
 
+            // Durante la presentación, el toque la salta en lugar de jugar.
+            gestures.blocksRaycasts = !skipIntro.gameObject.activeSelf;
+            // Un toque tardío para saltarla no debe gastar un cambio de gravedad.
+            flipPad.enabled = app.Session.Elapsed > 0.35f;
+            guide.Visible = !buttons && !mapMode && app.Session.Running;
+
             bool timed = level.timeLimit > 0;
             float value = timed ? app.Session.TimeLeft : app.Session.Elapsed;
             int tenths = timed ? Mathf.CeilToInt(value) : Mathf.FloorToInt(value);
@@ -110,7 +138,7 @@ namespace GravityShift
 
             arrow = Mathf.MoveTowardsAngle(arrow, app.Robot.Gravity.EffectiveSign > 0 ? 180 : 0, Time.unscaledDeltaTime * 900);
             gravityArrow.localRotation = Quaternion.Euler(0, 0, arrow);
-            vortexFill.fillAmount = app.Session.VortexLeft / app.Settings.vortexSeconds;
+            vortexFill.fillAmount = vortexBar.fillAmount = app.Session.VortexLeft / app.Settings.vortexSeconds;
 
             pulse = Mathf.Max(0, pulse - Time.unscaledDeltaTime);
             restart.localScale = Vector3.one * (1 + (pulse > 0 ? Mathf.Abs(Mathf.Sin(Time.unscaledTime * 6)) * 0.22f : 0));
