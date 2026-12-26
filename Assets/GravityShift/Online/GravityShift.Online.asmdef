@@ -1,0 +1,14 @@
+{
+  "name": "GravityShift.Online",
+  "rootNamespace": "GravityShift.Online",
+  "references": [
+    "GravityShift.Core",
+    "GravityShift.Game",
+    "Unity.Services.Core",
+    "Unity.Services.Authentication",
+    "Unity.Services.Leaderboards",
+    "Unity.Services.CloudCode",
+    "Unity.Services.Core.Environments"
+  ],
+  "autoReferenced": true
+}

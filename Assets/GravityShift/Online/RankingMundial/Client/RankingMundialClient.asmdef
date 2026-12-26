@@ -1,0 +1,20 @@
+{
+  "name": "RankingMundialClient",
+  "rootNamespace": "",
+  "references": [
+    "GUID:dcea414711a1d417c899526c51c49ae6",
+    "GUID:f220a277eefae4d3aa9e31c2b43bb307",
+    "GUID:b852403a34d4a44d4823b91231b34e4e",
+    "GUID:74b02d7a4e1744a53a691e901f514edd",
+    "GUID:3203a5bd0983b634e962989e5e53678e"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

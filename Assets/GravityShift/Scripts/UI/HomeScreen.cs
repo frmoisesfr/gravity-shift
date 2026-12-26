@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using GravityShift.Core;
 
 namespace GravityShift
 {
@@ -8,8 +9,8 @@ namespace GravityShift
     public sealed class HomeScreen : UIPanel
     {
         [SerializeField] RectTransform logo;
-        [SerializeField] Button play, map, endless, daily, robots, options;
-        [SerializeField] TMP_Text playDetail, endlessDetail, dailyDetail, stars;
+        [SerializeField] Button play, map, endless, daily, robots, options, ranking;
+        [SerializeField] TMP_Text playDetail, endlessDetail, dailyDetail, rankingDetail, stars;
         GameApp app;
 
         void Awake()
@@ -20,6 +21,7 @@ namespace GravityShift
             daily.onClick.AddListener(() => app.PlayDaily());
             robots.onClick.AddListener(() => app.OpenRobots());
             options.onClick.AddListener(() => app.OpenOptions());
+            ranking.onClick.AddListener(() => app.OpenRanking(RunRules.DailyBoard));
         }
 
         public void Open(GameApp owner)
@@ -36,6 +38,8 @@ namespace GravityShift
             endlessDetail.text = Progress.EndlessBest > 0 ? $"Récord {Progress.EndlessBest}" : "Niveles infinitos";
             int streak = Progress.DailyStreak;
             dailyDetail.text = Progress.DailyDone ? $"¡Hecho! Racha {streak}" : streak > 0 ? $"Racha {streak}" : "Uno nuevo cada día";
+            ranking.interactable = app.Ranking.Available;
+            rankingDetail.text = app.Ranking.Joined ? Progress.Nickname : "Todo el mundo";
             stars.text = $"{Progress.TotalStars}/{app.Catalog.LevelCount * 3}";
         }
 

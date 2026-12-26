@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Unity.Scripting.LifecycleManagement;
+using GravityShift.Core;
 
 namespace GravityShift
 {
@@ -27,6 +28,10 @@ namespace GravityShift
             public List<string> upgrades = new List<string>(); // el traje aparece una vez por mejora
             public List<string> worn = new List<string>();     // un id por CosmeticKind
             public bool buttons, knowsMove, knowsFlip;
+            public string nickname = "";
+            public List<int> sent = new List<int>(); // última marca enviada de cada nivel
+            public int dailyDay, dailyMs, dailySent;
+            public long noticeRead;
         }
 
         static Data data;
@@ -62,7 +67,7 @@ namespace GravityShift
         }
 
         public static int Stars(int level) => level < D.stars.Count ? D.stars[level] : 0;
-        public static float BestTime(int level) => level < D.times.Count ? D.times[level] : 0;
+        public static float BestTime(int level) => level >= 0 && level < D.times.Count ? D.times[level] : 0;
 
         public static int TotalStars
         {
@@ -93,18 +98,65 @@ namespace GravityShift
             return record;
         }
 
-        static string Day(DateTime d) => d.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
-        public static int TodaySeed => int.Parse(Day(DateTime.Now));
-        public static bool DailyDone => D.dailyDone == Day(DateTime.Now);
+        // El día cambia a medianoche en hora universal para que todo el mundo juegue el mismo reto.
+        static string Day(DateTime d) => RunRules.Day(d).ToString();
+        public static int TodaySeed => RunRules.Day(DateTime.UtcNow);
+        public static bool DailyDone => D.dailyDone == Day(DateTime.UtcNow);
         /// <summary>Días seguidos completados; se pierde si se salta un día.</summary>
-        public static int DailyStreak => DailyDone || D.dailyDone == Day(DateTime.Now.AddDays(-1)) ? D.dailyStreak : 0;
+        public static int DailyStreak => DailyDone || D.dailyDone == Day(DateTime.UtcNow.AddDays(-1)) ? D.dailyStreak : 0;
+        /// <summary>Día al que corresponde la mejor marca guardada del reto.</summary>
+        public static int DailyDay => D.dailyDay;
 
-        public static void CompleteDaily()
+        /// <summary>Guarda la marca del reto. Devuelve true si mejora otra del mismo día.</summary>
+        public static bool CompleteDaily(int day, float time)
         {
-            if (DailyDone) return;
-            D.dailyStreak = DailyStreak + 1;
-            D.dailyDone = Day(DateTime.Now);
+            int ms = Mathf.RoundToInt(time * 1000);
+            bool again = D.dailyDay == day, record = again && ms < D.dailyMs;
+            if (!again) { D.dailyDay = day; D.dailySent = 0; }
+            if (!again || record) D.dailyMs = ms;
+            if (!DailyDone && day == TodaySeed)
+            {
+                D.dailyStreak = DailyStreak + 1;
+                D.dailyDone = Day(DateTime.UtcNow);
+            }
             Save();
+            return record;
+        }
+
+        // ---------- Ranking ----------
+
+        /// <summary>Apodo del ranking; vacío si no participa.</summary>
+        public static string Nickname { get => D.nickname ?? ""; set { D.nickname = value; Save(); } }
+        /// <summary>Fecha del último aviso del servicio que se ha mostrado.</summary>
+        public static long NoticeRead { get => D.noticeRead; set { D.noticeRead = value; Save(); } }
+
+        /// <summary>Mejor marca de una tabla en milisegundos, o 0.</summary>
+        public static int BestMs(string board) =>
+            board == RunRules.DailyBoard ? D.dailyMs : Mathf.RoundToInt(BestTime(RunRules.LevelOf(board)) * 1000);
+
+        public static void MarkSent(string board, int ms)
+        {
+            if (board == RunRules.DailyBoard) D.dailySent = ms;
+            else
+            {
+                int level = RunRules.LevelOf(board);
+                while (D.sent.Count <= level) D.sent.Add(0);
+                D.sent[level] = ms;
+            }
+            Save();
+        }
+
+        /// <summary>Tablas con una marca mejor que la última enviada.</summary>
+        public static List<string> Unsent()
+        {
+            var list = new List<string>();
+            if (D.dailyMs > 0 && D.dailyDay == TodaySeed && (D.dailySent == 0 || D.dailyMs < D.dailySent)) list.Add(RunRules.DailyBoard);
+            for (int i = 0; i < D.times.Count; i++)
+            {
+                int best = BestMs(RunRules.LevelBoard(i)), sent = i < D.sent.Count ? D.sent[i] : 0;
+                if (best > 0 && (sent == 0 || best < sent)) list.Add(RunRules.LevelBoard(i));
+            }
+            return list;
         }
 
         // ---------- Vestuario ----------

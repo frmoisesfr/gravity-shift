@@ -34,9 +34,15 @@ namespace GravityShift
         [SerializeField] WardrobePanel robots;
         [SerializeField] Toast toast;
 
+        [Header("Ranking mundial")]
+        [SerializeField] Ranking ranking;
+        [SerializeField] RankingPanel rankingPanel;
+        [SerializeField] NicknamePanel nickname;
+        [SerializeField] NoticePanel notice;
+
         LevelSpec generated;
         Level level;
-        int levelIndex, depth, lives, points, attempts;
+        int levelIndex, depth, lives, points, attempts, dailyDay;
         bool paused;
 
         public GameSettings Settings => settings;
@@ -50,6 +56,7 @@ namespace GravityShift
         public Robot Robot => robot;
         public GameInput Input => input;
         public HomeStage Stage => stage;
+        public Ranking Ranking => ranking;
         public bool Busy => transition.Busy;
 
         void Awake()
@@ -64,6 +71,7 @@ namespace GravityShift
             input.Restart += () => { if (session.Running && !paused) RestartLevel(); };
             input.Pause += TogglePause;
             input.Map += ToggleMap;
+            ranking.Notice += notice.Open;
         }
 
         void Start()
@@ -125,6 +133,9 @@ namespace GravityShift
         }
 
         public void OpenOptions() => options.Open(this);
+        public void OpenRanking(string board) => rankingPanel.Open(this, board);
+        public void AskNickname(Action done) => nickname.Open(this, done);
+
         public void OpenRobots()
         {
             home.Hide();
@@ -182,10 +193,8 @@ namespace GravityShift
         {
             Mode = GameMode.Daily;
             attempts = 0;
-            int seed = Progress.TodaySeed;
-            LevelSpec spec = LevelGenerator.Generate(seed, 5 + seed % 4, true);
-            spec.Name = "Reto diario";
-            StartGenerated(spec, seed);
+            dailyDay = Progress.TodaySeed;
+            StartGenerated(RunRules.Daily(dailyDay), dailyDay);
         });
 
         void StartGenerated(LevelSpec spec, int themeIndex)
@@ -217,7 +226,7 @@ namespace GravityShift
             hud.Banner(Mode == GameMode.Campaign ? $"{theme.title}  {levelIndex - WorldStart() + 1}" : ModeTitle(), level.title);
         }
 
-        string ModeTitle() => Mode == GameMode.Endless ? "Sin fin" : DateTime.Now.ToString("dd/MM/yyyy");
+        string ModeTitle() => Mode == GameMode.Endless ? "Sin fin" : DateTime.UtcNow.ToString("dd/MM/yyyy");
 
         int WorldStart()
         {
@@ -258,7 +267,7 @@ namespace GravityShift
             int stars = ScoreRules.Stars(flips, time, level.parFlips, level.parTime, out bool saver, out bool fast);
             bool record = false;
             if (Mode == GameMode.Campaign) record = Progress.Complete(levelIndex, stars, time);
-            else if (Mode == GameMode.Daily) Progress.CompleteDaily();
+            else if (Mode == GameMode.Daily) record = Progress.CompleteDaily(dailyDay, time);
             else points += ScoreRules.EndlessPoints(depth, stars);
             int crystals = session.Crystals * (Mode == GameMode.Daily ? settings.dailyCrystals : 1);
             Progress.Earn(crystals);

@@ -78,6 +78,31 @@ namespace GravityShift.EditorTools
             AssetDatabase.SaveAssets();
         }
 
+        /// <summary>Tiempo mínimo posible de cada nivel, tal como está en los prefabs.</summary>
+        public static int[] FastestTimes()
+        {
+            var list = new List<int>();
+            foreach (LevelCatalog.World world in Load<LevelCatalog>("Settings/Catalogo.asset").worlds)
+                foreach (Level prefab in world.levels)
+                {
+                    Level copy = Object.Instantiate(prefab);
+                    copy.Collect();
+                    list.Add(RunRules.FastestMs(copy.ToSpec()));
+                    Object.DestroyImmediate(copy.gameObject);
+                }
+            return list.ToArray();
+        }
+
+        /// <summary>Hay que usarlo, y volver a subir el servidor, después de cambiar niveles de la campaña.</summary>
+        [MenuItem("Gravity Shift/Actualizar límites del ranking")]
+        public static void UpdateLimits()
+        {
+            string path = Root + "Scripts/Core/CampaignLimits.cs", text = File.ReadAllText(path);
+            int from = text.LastIndexOf('{', text.LastIndexOf("};")), to = text.LastIndexOf("};");
+            File.WriteAllText(path, text.Substring(0, from) + "{ " + string.Join(", ", FastestTimes()) + " " + text.Substring(to));
+            AssetDatabase.ImportAsset(path);
+        }
+
         [MenuItem("Gravity Shift/Borrar progreso guardado")]
         static void ErasePrefs() { Progress.Erase(); Debug.Log("Progreso borrado."); }
     }

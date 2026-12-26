@@ -4,6 +4,7 @@ Un pequeño robot invierte la gravedad para caminar por el techo, esquivar obst�
 Juego 2D hecho con Unity 6000.7.0f1 (URP) para web y móvil. Desarrollado por frMoisesfr.
 
 - 24 niveles en seis mundos, modo sin fin con niveles procedurales y reto diario.
+- Ranking mundial por nivel y del reto diario: solo hace falta un apodo.
 - Vestuario con trajes, gorros, ojos, estelas y mejoras que se consiguen jugando.
 - En el móvil: desliza a la izquierda para moverte y toca a la derecha para cambiar la gravedad.
 - Se adapta a móvil vertical y horizontal, tableta y escritorio.

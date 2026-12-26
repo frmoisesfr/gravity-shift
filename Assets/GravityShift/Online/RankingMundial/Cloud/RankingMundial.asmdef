@@ -1,0 +1,23 @@
+{
+  "name": "RankingMundial",
+  "rootNamespace": "",
+  "references": [
+    "GUID:7284d1e8423490b46bbb7a1cc15a31c4",
+    "GUID:3203a5bd0983b634e962989e5e53678e",
+    "GUID:dcea414711a1d417c899526c51c49ae6",
+    "GUID:74b02d7a4e1744a53a691e901f514edd"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_6000_7_OR_NEWER"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

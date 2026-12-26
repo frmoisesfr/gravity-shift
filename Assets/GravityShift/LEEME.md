@@ -90,15 +90,41 @@ Un nivel admite como máximo 10 cristales y celdas en total.
 - **Sin fin**: niveles generados cada vez más difíciles, con tres vidas.
 - **Reto diario**: un nivel contrarreloj, igual para todos ese día.
 
+- **Ranking mundial**: récords de los 24 niveles y del reto diario, que cambia a medianoche en hora universal.
+
 Los niveles generados se comprueban con el analizador (`Scripts/Core/LevelSolver.cs`) antes de mostrarse.
+
+## Ranking mundial
+
+Usa los servicios de Unity (proyecto «Gravity Shift» de la organización frMoisesfr): sesión anónima, tablas
+(Leaderboards) y un módulo de Cloud Code que revisa cada marca antes de guardarla.
+
+| Pieza | Dónde |
+|---|---|
+| Pantallas | `Prefabs/UI/Ranking`, `Apodo`, `Aviso`, `Fila del ranking` y la franja `Puesto` de `Resultado` |
+| Objeto de la escena | `SISTEMA/Ranking mundial`: `Ranking` (lógica) y `UnityRankingService` (conexión) |
+| Reglas y límites de tiempo | `Scripts/Core/RunRules.cs` y `CampaignLimits.cs`, compartidos con el servidor |
+| Apodos permitidos | `Scripts/Core/Nickname.cs` |
+| Tablas, permisos y módulo | `Online/Tablas`, `Online/Permisos.ac`, `Online/RankingMundial` |
+
+- **Dos entornos.** El juego publicado usa `production`. El editor usa `pruebas`, y la web también si se añade
+  `?ranking=pruebas` a la dirección.
+- **Publicar cambios de servidor.** **Window → Deployment**, elige el entorno y pulsa *Deploy*. Hazlo en los dos.
+- **Si cambias un nivel**, ejecuta **Gravity Shift → Actualizar límites del ranking** y vuelve a publicar
+  `RankingMundial`. Una prueba avisa si los límites no coinciden.
+- **Si cambias el generador de niveles** (`LevelGenerator`), publica también el módulo: el servidor genera el mismo reto.
+- **Qué se rechaza.** Tiempos más rápidos que recorrer el nivel a la velocidad máxima, retos de otro día y cualquier
+  escritura que no pase por el módulo. Una marca falsa pero creíble todavía puede colarse: bórrala desde
+  Leaderboards en Unity Cloud.
+- **Sin conexión** se puede jugar igual; las marcas se envían la próxima vez.
 
 ## Pruebas
 
 **Window → General → Test Runner**
 
-- EditMode: todos los niveles y los generados tienen solución.
+- EditMode: todos los niveles y los generados tienen solución, y las reglas del ranking.
 - PlayMode: un piloto automático completa los 24 niveles, 8 niveles sin fin y el reto diario con la física real. Otras
-  pruebas usan los gestos con dedos simulados y compran en el vestuario. Tardan unos tres minutos y no tocan el progreso guardado.
+  pruebas usan los gestos con dedos simulados, compran en el vestuario y recorren el ranking con un servicio simulado. Tardan unos tres minutos y no tocan el progreso guardado.
 
 ## Publicar
 

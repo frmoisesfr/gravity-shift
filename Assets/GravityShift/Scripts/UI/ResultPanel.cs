@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using GravityShift.Core;
 
 namespace GravityShift
 {
@@ -17,6 +18,7 @@ namespace GravityShift
         [SerializeField] TMP_Text nextLabel;
         [SerializeField] RectTransform rays;
         [SerializeField] UIConfetti confetti;
+        [SerializeField] RankStrip rank;
 
         static readonly Color On = new Color(0.3f, 0.85f, 0.45f), Off = new Color(0.45f, 0.42f, 0.62f);
         GameApp app;
@@ -29,7 +31,7 @@ namespace GravityShift
             menu.onClick.AddListener(() => { if (app.Mode == GameMode.Campaign) app.GoMap(); else app.GoHome(); });
         }
 
-        static string Clock(float s) => $"{(int)s / 60}:{s % 60:00.0}";
+        static string Clock(float s) => Ranking.Clock(Mathf.RoundToInt(s * 1000));
 
         public void ShowWin(GameApp owner, Level level, int count, bool saver, bool fast, int flips, float time, bool record, int crystals)
         {
@@ -51,6 +53,8 @@ namespace GravityShift
             replay.gameObject.SetActive(!endless);
             nextLabel.text = app.Mode == GameMode.Daily ? "Volver" : "Siguiente";
             confetti.Burst(count * 22);
+            if (endless) rank.Hide();
+            else rank.Show(app, app.Mode == GameMode.Daily ? RunRules.DailyBoard : RunRules.LevelBoard(app.LevelIndex));
         }
 
         public void ShowGameOver(GameApp owner, int score, int depth, bool record)
@@ -65,6 +69,7 @@ namespace GravityShift
             goals.SetActive(false);
             points.SetActive(true);
             pointsText.text = record ? $"{score} puntos\n<size=60%>¡Nuevo récord!</size>" : $"{score} puntos\n<size=60%>Récord {Progress.EndlessBest}</size>";
+            rank.Hide();
             replay.gameObject.SetActive(false);
             nextLabel.text = "Otra vez";
             if (record) confetti.Burst(60);
