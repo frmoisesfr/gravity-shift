@@ -12,6 +12,7 @@ namespace GravityShift
     public sealed class WardrobePanel : UIPanel
     {
         [SerializeField] WardrobeCard cardPrefab;
+        [SerializeField] RobotStudio studio;
         [SerializeField] RectTransform grid;
         [SerializeField] ScrollRect scroll;
         [Tooltip("En el orden de CosmeticKind")] [SerializeField] Button[] tabs;
@@ -67,7 +68,7 @@ namespace GravityShift
                 Cosmetic item = items[i];
                 Look look = With(item);
                 if (kind == CosmeticKind.Suit) look.hat = Wardrobe.hats[0]; // que el gorro no tape el dibujo del traje
-                cards[i].Set(item, look, () => Pick(item));
+                cards[i].Set(item, look, studio, () => Pick(item));
             }
             for (int i = 0; i < tabFaces.Length; i++) tabFaces[i].color = i == (int)kind ? tabOn : tabOff;
             scroll.verticalNormalizedPosition = 1;
@@ -119,7 +120,7 @@ namespace GravityShift
             app.ApplySkin();
             Look look = trying;
             look.hat = Wardrobe.hats[0];
-            foreach (WardrobeCard c in cards) if (c.Item == picked) c.Set(picked, look, () => Pick(c.Item));
+            foreach (WardrobeCard c in cards) if (c.Item == picked) c.Set(picked, look, studio, () => Pick(c.Item));
             Party();
         }
 

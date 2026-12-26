@@ -9,7 +9,7 @@ namespace GravityShift
     {
         [SerializeField] Button button;
         [SerializeField] Image frame, inner;
-        [SerializeField] RobotPortrait portrait;
+        [SerializeField] RawImage portrait;
         [SerializeField] GameObject trailArt;
         [SerializeField] Image[] trailSprites;
         [SerializeField] TMP_Text title;
@@ -19,7 +19,7 @@ namespace GravityShift
 
         public Cosmetic Item { get; private set; }
 
-        public void Set(Cosmetic item, Look look, UnityEngine.Events.UnityAction pick)
+        public void Set(Cosmetic item, Look look, RobotStudio studio, UnityEngine.Events.UnityAction pick)
         {
             Item = item;
             button.onClick.RemoveAllListeners();
@@ -28,7 +28,7 @@ namespace GravityShift
             var trail = item as TrailStyle;
             portrait.gameObject.SetActive(trail == null);
             trailArt.SetActive(trail != null);
-            if (trail == null) { portrait.Dress(look); return; }
+            if (trail == null) { portrait.texture = studio.Shoot(look); return; }
             for (int i = 0; i < trailSprites.Length; i++)
             {
                 float k = i / (trailSprites.Length - 1f);

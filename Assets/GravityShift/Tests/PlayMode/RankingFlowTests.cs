@@ -105,6 +105,52 @@ namespace GravityShift.Tests
         }
 
         [UnityTest]
+        public IEnumerator LaPrimeraPartidaPideApodoYGuardaSola()
+        {
+            app.PlayCampaign(0);
+            yield return null;
+            var ask = Panel<NicknamePanel>();
+            Assert.IsTrue(ask.Visible, "No pide el apodo");
+            Assert.IsNull(app.Session.Level, "Empieza sin esperar al apodo");
+            ask.GetComponentInChildren<TMP_InputField>().text = "Robo7";
+            ask.Save();
+            yield return Until(() => app.Session.Level != null && !app.Busy, "No empieza el nivel");
+            Progress.Complete(0, 3, 8);
+            Panel<ResultPanel>().ShowWin(app, app.Session.Level, 3, true, true, 2, 8, false, 3);
+            yield return Until(() => service.Sent.ContainsKey("nivel_01") && service.Name == "Robo7", "No se guarda la marca");
+
+            // Desde la portada se abre la tabla en la que está esa marca, no el reto vacío.
+            Assert.AreEqual("nivel_01", Progress.LatestBoard);
+            app.OpenRanking(Progress.LatestBoard);
+            yield return Until(() => Shows(Panel<RankingPanel>(), "0:08,00"), "No sale la marca propia");
+        }
+
+        [UnityTest]
+        public IEnumerator SinApodoSePuedeJugarIgual()
+        {
+            app.PlayCampaign(0);
+            yield return null;
+            var ask = Panel<NicknamePanel>();
+            ask.GetComponentsInChildren<UnityEngine.UI.Button>().Last().onClick.Invoke();
+            yield return Until(() => app.Session.Level != null, "Cerrar no deja jugar");
+            Assert.AreEqual("", Progress.Nickname);
+        }
+
+        [UnityTest]
+        public IEnumerator ElApodoElegidoSinConexionSeRegistraDespues()
+        {
+            service.Offline = true;
+            app.Ranking.Join("Robo7");
+            Progress.Complete(0, 3, 8);
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual("Robo7", Progress.Nickname);
+            Assert.IsTrue(Progress.NameWaiting);
+            service.Offline = false;
+            app.Ranking.Sync();
+            yield return Until(() => service.Name == "Robo7" && service.Sent.ContainsKey("nivel_01") && !Progress.NameWaiting, "No se registró");
+        }
+
+        [UnityTest]
         public IEnumerator AlTerminarSeVeElPuestoYQuienVaDelante()
         {
             Progress.Nickname = "Robo7";

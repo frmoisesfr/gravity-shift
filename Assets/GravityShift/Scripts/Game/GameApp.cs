@@ -81,6 +81,7 @@ namespace GravityShift
             ApplyControls();
             ShowHome();
             transition.OpenFromBlack();
+            ranking.Sync();
         }
 
         void OnApplicationPause(bool lost) { if (lost && session.Running && !paused) TogglePause(); }
@@ -136,6 +137,16 @@ namespace GravityShift
         public void OpenRanking(string board) => rankingPanel.Open(this, board);
         public void AskNickname(Action done) => nickname.Open(this, done);
 
+        bool asked;
+
+        /// <summary>Antes de la primera partida pide un apodo, para que todas las marcas se guarden solas.</summary>
+        void Named(Action play)
+        {
+            if (asked || ranking.Joined || !ranking.Available) { play(); return; }
+            asked = true;
+            nickname.Open(this, play, play);
+        }
+
         public void OpenRobots()
         {
             home.Hide();
@@ -168,16 +179,16 @@ namespace GravityShift
 
         public void PlayNext() => PlayCampaign(NextPending());
 
-        public void PlayCampaign(int index) => transition.Play(() =>
+        public void PlayCampaign(int index) => Named(() => transition.Play(() =>
         {
             Mode = GameMode.Campaign;
             levelIndex = index;
             attempts = 0;
             Level prefab = catalog.Get(index, out LevelCatalog.World world, out _);
             StartLevel(world.theme, () => Instantiate(prefab, levelRoot));
-        });
+        }));
 
-        public void PlayEndless() => transition.Play(() =>
+        public void PlayEndless() => Named(() => transition.Play(() =>
         {
             Mode = GameMode.Endless;
             depth = 1;
@@ -185,17 +196,17 @@ namespace GravityShift
             lives = settings.endlessLives;
             endlessSeed = Environment.TickCount & 0xFFFF;
             StartGenerated(LevelGenerator.Generate(endlessSeed, depth), depth - 1);
-        });
+        }));
 
         int endlessSeed;
 
-        public void PlayDaily() => transition.Play(() =>
+        public void PlayDaily() => Named(() => transition.Play(() =>
         {
             Mode = GameMode.Daily;
             attempts = 0;
             dailyDay = Progress.TodaySeed;
             StartGenerated(RunRules.Daily(dailyDay), dailyDay);
-        });
+        }));
 
         void StartGenerated(LevelSpec spec, int themeIndex)
         {

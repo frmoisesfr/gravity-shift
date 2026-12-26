@@ -126,61 +126,71 @@ MonoBehaviour:
     name: Sin gorro
     price: 0
     stars: 0
-    sprite: {fileID: 0}
+    model: {fileID: 0}
+    spinner: {fileID: 0}
     hidesAntenna: 0
   - id: hat_sprout
     name: Brote
     price: 15
     stars: 0
-    sprite: {fileID: 21300000, guid: 9b7607a8219a3441bb9f59d78af6f953, type: 3}
+    model: {fileID: -8918779930299899965, guid: 2ee4b3c39456b4f678430114b5b9e35a, type: 3}
+    spinner: {fileID: 0}
     hidesAntenna: 1
   - id: hat_bow
     name: Lazo
     price: 20
     stars: 0
-    sprite: {fileID: 21300000, guid: f4df0ecbb131043f3b3d4518bbd74f48, type: 3}
+    model: {fileID: -61511036610588552, guid: 2ee4b3c39456b4f678430114b5b9e35a, type: 3}
+    spinner: {fileID: 0}
     hidesAntenna: 0
   - id: hat_festive
     name: Festivo
     price: 20
     stars: 0
-    sprite: {fileID: 21300000, guid: 8bee45b84d8304434b2870ca5a6e8a3a, type: 3}
+    model: {fileID: -2935024541029256136, guid: 2ee4b3c39456b4f678430114b5b9e35a, type: 3}
+    spinner: {fileID: 0}
     hidesAntenna: 1
   - id: hat_propeller
     name: "H\xE9lice"
     price: 30
     stars: 0
-    sprite: {fileID: 21300000, guid: 22a8d55bd727d4f76bdb3b4518251eba, type: 3}
+    model: {fileID: -8543765825301082824, guid: 2ee4b3c39456b4f678430114b5b9e35a, type: 3}
+    spinner: {fileID: 5938529857611936810, guid: 2ee4b3c39456b4f678430114b5b9e35a, type: 3}
     hidesAntenna: 1
   - id: hat_cat
     name: Gatito
     price: 35
     stars: 0
-    sprite: {fileID: 21300000, guid: d4f0296fbaf5748a5b562563b7314f73, type: 3}
+    model: {fileID: -6971261657418672719, guid: 2ee4b3c39456b4f678430114b5b9e35a, type: 3}
+    spinner: {fileID: 0}
     hidesAntenna: 0
   - id: hat_viking
     name: Vikingo
     price: 50
     stars: 0
-    sprite: {fileID: 21300000, guid: 615e4e90269fb443ba218d912ca0c838, type: 3}
+    model: {fileID: -1861408790857224619, guid: 2ee4b3c39456b4f678430114b5b9e35a, type: 3}
+    spinner: {fileID: 0}
     hidesAntenna: 1
   - id: hat_wizard
     name: Mago
     price: 65
     stars: 0
-    sprite: {fileID: 21300000, guid: 8e8d1d2c3f80e46ca9b808b1720917cf, type: 3}
+    model: {fileID: -4398913593787883318, guid: 2ee4b3c39456b4f678430114b5b9e35a, type: 3}
+    spinner: {fileID: 0}
     hidesAntenna: 1
   - id: hat_halo
     name: Aureola
     price: 0
     stars: 36
-    sprite: {fileID: 21300000, guid: dc00934a3ed7a4330b57b754e0373fcd, type: 3}
+    model: {fileID: -6000017065435925159, guid: 2ee4b3c39456b4f678430114b5b9e35a, type: 3}
+    spinner: {fileID: 0}
     hidesAntenna: 1
   - id: hat_crown
     name: Corona
     price: 0
     stars: 72
-    sprite: {fileID: 21300000, guid: 03dfe4f60a1bd4eb593335ebe131028f, type: 3}
+    model: {fileID: -4388971479046806141, guid: 2ee4b3c39456b4f678430114b5b9e35a, type: 3}
+    spinner: {fileID: 0}
     hidesAntenna: 1
   eyes:
   - id: 

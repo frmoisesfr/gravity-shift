@@ -23,16 +23,29 @@ namespace GravityShift
         /// <summary>El servicio tiene un aviso para el jugador.</summary>
         public event Action<string> Notice;
 
-        /// <summary>Guarda el apodo y envía las marcas que ya tenía.</summary>
-        public async Task Join(string nickname)
+        /// <summary>
+        /// Guarda el apodo en el dispositivo al momento y lo registra con las marcas que ya hubiera.
+        /// Si no hay conexión, se registra solo más adelante.
+        /// </summary>
+        public void Join(string nickname)
         {
-            await Call(service.Rename(nickname));
             Progress.Nickname = nickname;
+            Progress.NameWaiting = true;
             Flush();
+        }
+
+        /// <summary>Envía lo que quedó pendiente de otra visita.</summary>
+        public void Sync()
+        {
+            if (Available && Joined && (Progress.NameWaiting || Progress.Unsent().Count > 0)) Flush();
         }
 
         public async Task<RankingTable> Read(string board)
         {
+            // La marca propia va primero para que la tabla ya la incluya.
+            if (Joined && Progress.Unsent().Contains(board))
+                try { await Push(board, true); }
+                catch (Exception e) { Debug.Log("Ranking: marca por enviar. " + e.Message); }
             RankingTable table = await Call(service.Read(board, rows));
             Flush();
             return table;
@@ -41,11 +54,35 @@ namespace GravityShift
         /// <summary>Envía la mejor marca de un nivel o del reto de hoy.</summary>
         public async Task<Standing> Send(string board)
         {
-            int ms = Progress.BestMs(board), day = board == RunRules.DailyBoard ? Progress.DailyDay : 0;
-            Standing standing = await Call(service.Submit(board, ms, day, false));
-            Progress.MarkSent(board, ms);
+            Standing standing = await Push(board, false);
             Flush();
             return standing;
+        }
+
+        async Task<Standing> Push(string board, bool brief)
+        {
+            await SendName();
+            int ms = Progress.BestMs(board), day = board == RunRules.DailyBoard ? Progress.DailyDay : 0;
+            Standing standing = await Call(service.Submit(board, ms, day, brief));
+            Progress.MarkSent(board, ms);
+            return standing;
+        }
+
+        Task naming;
+
+        // Un fallo con el apodo no impide guardar la marca: se vuelve a intentar en el siguiente envío.
+        async Task SendName()
+        {
+            if (!Progress.NameWaiting) return;
+            string name = Progress.Nickname;
+            Task attempt = naming ??= Call(service.Rename(name));
+            try
+            {
+                await attempt;
+                if (Progress.Nickname == name) Progress.NameWaiting = false;
+            }
+            catch (Exception e) { Debug.Log("Ranking: apodo por registrar. " + e.Message); }
+            finally { if (naming == attempt) naming = null; }
         }
 
         async Task<T> Call<T>(Task<T> work) { await Call((Task)work); return work.Result; }
@@ -66,12 +103,11 @@ namespace GravityShift
             flushing = true;
             try
             {
+                await SendName();
                 foreach (string board in Progress.Unsent())
                 {
-                    int ms = Progress.BestMs(board), day = board == RunRules.DailyBoard ? Progress.DailyDay : 0;
-                    await service.Submit(board, ms, day, true);
+                    await Push(board, true);
                     if (this == null) return;
-                    Progress.MarkSent(board, ms);
                 }
             }
             catch (Exception e) { Debug.Log("Ranking: quedan marcas por enviar. " + e.Message); }

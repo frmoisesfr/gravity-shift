@@ -48,7 +48,7 @@ namespace GravityShift
         {
             app = owner;
             daily = board == RunRules.DailyBoard;
-            level = daily ? app.NextPending() : RunRules.LevelOf(board);
+            level = daily ? Progress.LastLevel >= 0 ? Progress.LastLevel : app.NextPending() : RunRules.LevelOf(board);
             Show();
             Load();
         }
@@ -94,7 +94,7 @@ namespace GravityShift
 
         void Fill(RankingTable table)
         {
-            Say(table.Rows.Count == 0 ? "Todavía no hay marcas.\n¡Estrena la tabla!" : "", false);
+            Say(table.Rows.Count == 0 ? daily && Progress.LastLevel >= 0 ? "Nadie ha completado hoy el reto.\nTus récords están en «Niveles»" : "Todavía no hay marcas.\n¡Estrena la tabla!" : "", false);
             while (pool.Count < table.Rows.Count) pool.Add(Instantiate(rowPrefab, scroll.content));
             for (int i = 0; i < table.Rows.Count; i++)
             {

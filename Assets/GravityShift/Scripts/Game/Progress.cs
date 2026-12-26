@@ -32,6 +32,8 @@ namespace GravityShift
             public List<int> sent = new List<int>(); // última marca enviada de cada nivel
             public int dailyDay, dailyMs, dailySent;
             public long noticeRead;
+            public bool nameWaiting;   // apodo elegido sin conexión
+            public string lastBoard = "";
         }
 
         static Data data;
@@ -82,6 +84,7 @@ namespace GravityShift
             bool record = D.times[level] > 0 && time < D.times[level];
             D.stars[level] = Mathf.Max(D.stars[level], stars);
             if (D.times[level] <= 0 || time < D.times[level]) D.times[level] = time;
+            D.lastBoard = RunRules.LevelBoard(level);
             Save();
             return record;
         }
@@ -119,6 +122,7 @@ namespace GravityShift
                 D.dailyStreak = DailyStreak + 1;
                 D.dailyDone = Day(DateTime.UtcNow);
             }
+            D.lastBoard = RunRules.DailyBoard;
             Save();
             return record;
         }
@@ -133,6 +137,24 @@ namespace GravityShift
         /// <summary>Mejor marca de una tabla en milisegundos, o 0.</summary>
         public static int BestMs(string board) =>
             board == RunRules.DailyBoard ? D.dailyMs : Mathf.RoundToInt(BestTime(RunRules.LevelOf(board)) * 1000);
+
+        /// <summary>El apodo todavía no ha llegado al servicio.</summary>
+        public static bool NameWaiting { get => D.nameWaiting; set { D.nameWaiting = value; Save(); } }
+
+        /// <summary>Último nivel con marca, o -1.</summary>
+        public static int LastLevel
+        {
+            get
+            {
+                if (!string.IsNullOrEmpty(D.lastBoard) && D.lastBoard != RunRules.DailyBoard) return RunRules.LevelOf(D.lastBoard);
+                for (int i = D.times.Count - 1; i >= 0; i--) if (D.times[i] > 0) return i;
+                return -1;
+            }
+        }
+
+        /// <summary>Tabla en la que el jugador tiene su marca más reciente; si no hay ninguna, el reto de hoy.</summary>
+        public static string LatestBoard =>
+            LastLevel < 0 || (D.lastBoard == RunRules.DailyBoard && DailyDone) ? RunRules.DailyBoard : RunRules.LevelBoard(LastLevel);
 
         public static void MarkSent(string board, int ms)
         {

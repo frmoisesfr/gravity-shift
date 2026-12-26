@@ -29,7 +29,8 @@ namespace GravityShift
     [Serializable]
     public sealed class Hat : Cosmetic
     {
-        public Sprite sprite;
+        public Mesh model;
+        [Tooltip("Pieza que gira sola, como una hélice")] public Mesh spinner;
         public bool hidesAntenna;
     }
 

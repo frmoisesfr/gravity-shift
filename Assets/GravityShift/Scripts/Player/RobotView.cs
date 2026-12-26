@@ -6,32 +6,38 @@ namespace GravityShift
     public enum Mood { Normal, Happy, Scared }
 
     /// <summary>
-    /// Viste y anima al robot: paso, estiramiento, giro, cabeza, propulsores, mirada, parpadeo y
-    /// gestos. Los colores y dibujos llegan del vestuario con Dress().
+    /// Aspecto del robot: lo viste con Dress(), le pone cara y mueve lo que cuelga de él (antena,
+    /// bufanda, propulsores, estela). El cuerpo lo anima <see cref="RobotBody"/>.
     /// </summary>
     public sealed class RobotView : MonoBehaviour
     {
         [Header("Piezas")]
+        [SerializeField] RobotBody body;
         [SerializeField] Transform pivot;
-        [SerializeField] Transform body;
-        [SerializeField] Transform head;
-        [SerializeField] Transform face;
-        [SerializeField] SpriteRenderer[] eyes;
-        [SerializeField] SpriteRenderer mouth;
-        [SerializeField] Transform[] feet;
-        [SerializeField] Transform[] hands;
+        [Tooltip("Nodo que se estira y se aplasta")] [SerializeField] Transform squash;
         [SerializeField] Transform antenna;
+        [SerializeField] Scarf[] scarf;
         [SerializeField] Transform[] flames;
+        [SerializeField] SpriteRenderer shadow;
+
+        [Header("Cara: giran alrededor del centro de la cabeza")]
+        [SerializeField] Transform[] eyes;
+        [SerializeField] Transform[] brows;
+        [SerializeField] Transform mouth;
+        [SerializeField] Vector2 eyeAt = new Vector2(16.5f, 1.5f), browAt = new Vector2(17, 25);
+        [SerializeField] float mouthAt = -21;
 
         [Header("Se tiñen con el vestuario")]
-        [SerializeField] SpriteRenderer[] colored;
-        [SerializeField] SpriteRenderer[] accented;
-        [SerializeField] SpriteRenderer[] metal;
-        [SerializeField] SpriteRenderer[] lights;
+        [SerializeField] MeshRenderer helmet;
+        [SerializeField] MeshRenderer[] colored;
+        [SerializeField] MeshRenderer[] accented;
+        [SerializeField] MeshRenderer[] metal;
+        [SerializeField] MeshRenderer[] lights;
+        [SerializeField] MeshRenderer[] cloth;
+        [SerializeField] MeshRenderer visor;
+        [Tooltip("Claras u oscuras, según el marco del visor")] [SerializeField] MeshRenderer[] browBars;
         [SerializeField] SpriteRenderer[] glows;
-        [SerializeField] SpriteRenderer visor;
-        [SerializeField] SpriteRenderer pattern;
-        [SerializeField] SpriteRenderer hat;
+        [SerializeField] MeshFilter hat, spinner;
 
         [Header("Estela y mejoras")]
         [SerializeField] TrailRenderer trail;
@@ -39,30 +45,32 @@ namespace GravityShift
         [SerializeField] Transform twinkle;
         [SerializeField] SpriteRenderer aura;
         [SerializeField] ParticleSystem auraSparks;
-        [SerializeField] Color plainMetal = new Color(0.86f, 0.89f, 0.95f);
-        [SerializeField] Color goldMetal = new Color(1, 0.79f, 0.3f);
+        [SerializeField] Color plainMetal = new Color(0.80f, 0.85f, 0.95f);
+        [SerializeField] Color darkBrow = new Color(0.14f, 0.15f, 0.34f);
+        [SerializeField] Color goldMetal = new Color(1, 0.76f, 0.25f);
 
         [Header("Gestos")]
-        [SerializeField] Sprite eyeClosed;
-        [SerializeField] Sprite eyeScared;
-        [SerializeField] Sprite mouthSmile;
-        [SerializeField] Sprite mouthOpen;
+        [SerializeField] Texture eyeScared;
+        [SerializeField] Texture mouthSmile, mouthOpen, mouthCalm;
 
         [Header("Opcional: vacío en la portada")]
         [SerializeField] RobotMotor motor;
         [SerializeField] GravityController gravity;
 
-        Vector3[] footRest, handRest;
-        Vector3 faceRest, headRest;
-        float angle, walk, stretch, stretchVelocity, look, lean, antennaAngle, antennaVelocity, blinkAt;
-        float nod, nodVelocity, thrust, idle, twinkleAt, spin;
+        static readonly int ColorId = Shader.PropertyToID("_Color"), TintId = Shader.PropertyToID("_Tint"),
+            PatternId = Shader.PropertyToID("_Pattern"), MainTexId = Shader.PropertyToID("_MainTex");
+
+        Material helmetPaint, colorPaint, accentPaint, metalPaint, lightPaint, visorPaint, clothPaint, browPaint, eyePaint, mouthPaint;
+        float angle, goal, stretch, stretchVelocity, look, antennaAngle, antennaVelocity, blinkAt, blink, surprise;
+        float thrust, twinkleAt, spin, spinSpeed, browAngle, browLift;
+        int lastSign;
         float stepSide = 1;
         Mood mood;
         float moodUntil;
         Color lightColor = Color.yellow;
-        Sprite eyeOpen, eyeHappy;
+        Texture eyeOpen, eyeHappy;
         int level;
-        bool scripted;
+        bool leaving;
 
         // La portada mueve el muñeco sin física.
         public float PuppetSpeed { get; set; }
@@ -71,31 +79,58 @@ namespace GravityShift
 
         void Awake()
         {
-            footRest = System.Array.ConvertAll(feet, f => f.localPosition);
-            handRest = System.Array.ConvertAll(hands, h => h.localPosition);
-            faceRest = face.localPosition;
-            headRest = head.localPosition;
             blinkAt = Time.time + 2;
+            body.Stepped += OnStep;
+            body.Skidded += () => { if (motor != null) Vfx.Play(VfxKind.Land, FeetPoint, Sign > 0 ? 180 : 0); };
+            Settle();
         }
 
+        void OnDestroy()
+        {
+            foreach (Material m in new[] { helmetPaint, colorPaint, accentPaint, metalPaint, lightPaint, visorPaint, clothPaint, browPaint, eyePaint, mouthPaint })
+                if (m != null) Destroy(m);
+        }
+
+        Vector2 FeetPoint => (Vector2)transform.position + new Vector2(0, Sign * 0.43f);
+
         // ---------- Vestuario ----------
+
+        // Cada robot usa copias de los materiales para poder llevar sus propios colores.
+        static Material Paint(ref Material copy, params Renderer[] targets)
+        {
+            if (copy == null)
+            {
+                copy = new Material(targets[0].sharedMaterial);
+                foreach (Renderer r in targets) r.sharedMaterial = copy;
+            }
+            return copy;
+        }
 
         public void Dress(Look wear)
         {
             Suit suit = wear.suit;
             level = wear.level;
             lightColor = suit.light;
-            foreach (SpriteRenderer r in colored) r.color = suit.color;
-            foreach (SpriteRenderer r in accented) r.color = suit.accent;
-            foreach (SpriteRenderer r in metal) r.color = level > 0 ? goldMetal : plainMetal;
-            visor.color = suit.visor;
-            pattern.sprite = suit.pattern;
+            Paint(ref helmetPaint, helmet).SetColor(ColorId, suit.color);
+            helmetPaint.SetColor(TintId, suit.accent);
+            helmetPaint.SetTexture(PatternId, suit.pattern != null ? suit.pattern.texture : Texture2D.blackTexture);
+            Paint(ref colorPaint, colored).SetColor(ColorId, suit.color);
+            Paint(ref accentPaint, accented).SetColor(ColorId, suit.accent);
+            Paint(ref metalPaint, metal).SetColor(ColorId, level > 0 ? goldMetal : plainMetal);
+            Paint(ref lightPaint, lights).SetColor(ColorId, suit.light);
+            Paint(ref clothPaint, cloth).SetColor(ColorId, suit.light);
+            Paint(ref browPaint, browBars).SetColor(ColorId, suit.accent.grayscale > 0.5f ? darkBrow : Color.white);
+            Paint(ref visorPaint, visor).SetColor(ColorId, suit.visor);
 
-            hat.sprite = wear.hat.sprite;
+            hat.sharedMesh = wear.hat.model;
+            spinner.sharedMesh = wear.hat.spinner;
+            hat.gameObject.SetActive(wear.hat.model != null);
+            spinner.gameObject.SetActive(wear.hat.spinner != null);
             antenna.gameObject.SetActive(!wear.hat.hidesAntenna);
 
-            eyeOpen = wear.eyes.open;
-            eyeHappy = wear.eyes.happy;
+            eyeOpen = wear.eyes.open.texture;
+            eyeHappy = wear.eyes.happy.texture;
+            Paint(ref eyePaint, eyes[0].GetComponent<Renderer>(), eyes[1].GetComponent<Renderer>()).SetTexture(MainTexId, eyeOpen);
 
             TrailStyle t = wear.trail;
             Gradient g = t.gradient;
@@ -135,42 +170,56 @@ namespace GravityShift
 
         public void SetMood(Mood value, float seconds) { mood = value; moodUntil = Time.time + seconds; }
 
+        void Settle()
+        {
+            leaving = false;
+            lastSign = Sign;
+            angle = goal = Sign > 0 ? 180 : 0;
+            stretch = stretchVelocity = surprise = browLift = 0;
+            browAngle = 3;
+            body.ResetPose();
+        }
+
         public void OnSpawn()
         {
             StopAllCoroutines();
-            scripted = false;
             gameObject.SetActive(true);
             mood = Mood.Normal;
-            angle = Sign > 0 ? 180 : 0;
-            stretch = nod = idle = 0;
+            Settle();
             pivot.localScale = Vector3.one;
             transform.position = motor.Position;
             ClearTrail();
-            Tween.Run(this, 0.5f, t => pivot.localScale = Vector3.one * t, Ease.OutElastic);
+            foreach (Scarf s in scarf) s.Place();
+            Tween.Run(this, 0.5f, t => pivot.localScale = Vector3.one * Mathf.Max(0.01f, t), Ease.OutElastic);
             Vfx.Play(VfxKind.Spawn, motor.Position);
         }
 
         public void OnFlip()
         {
-            stretchVelocity = 9;
+            stretchVelocity = 5;
             antennaVelocity += 700;
-            nodVelocity -= 160;
+            spinSpeed += 900;
+            surprise = 1;
             thrust = 2;
-            SetMood(Mood.Scared, 0.3f);
+            SetMood(Mood.Scared, 0.24f);
         }
 
         public void OnLand(float speed)
         {
-            stretchVelocity = -Mathf.Lerp(3, 10, speed / 17);
-            nodVelocity += Mathf.Lerp(40, 220, speed / 17);
+            float force = Mathf.Clamp01(speed / 17);
+            stretchVelocity = -Mathf.Lerp(1.2f, 6, force);
+            body.Land(force);
+            antennaVelocity += 260 * force;
+            if (speed > 6) blink = 1; // aprieta los ojos en el golpe
         }
 
         /// <summary>Salto de alegría al estrenar algo.</summary>
         public void Celebrate()
         {
             SetMood(Mood.Happy, 1.4f);
-            stretchVelocity = 11;
+            stretchVelocity = 7;
             antennaVelocity += 900;
+            spinSpeed += 1200;
             thrust = 2;
         }
 
@@ -183,21 +232,29 @@ namespace GravityShift
 
         public void OnExit(Vector2 portal) { SetMood(Mood.Happy, 5); StartCoroutine(Absorb(portal)); }
 
+        // Celebra con los brazos en alto y salta girando dentro del portal.
         IEnumerator Absorb(Vector2 portal)
         {
-            scripted = true;
+            leaving = true;
             Vector3 from = transform.position;
             float a = angle;
-            foreach (SpriteRenderer e in eyes) e.sprite = eyeHappy;
-            for (float t = 0; t < 0.75f; t += Time.deltaTime)
+            for (float t = 0; t < 0.8f; t += Time.deltaTime)
             {
-                float k = Ease.InCubic(t / 0.75f);
-                transform.position = Vector3.Lerp(from, portal, Ease.InOut(t / 0.75f));
-                pivot.localRotation = Quaternion.Euler(0, 0, a + 720 * k);
-                pivot.localScale = Vector3.one * (1 - k);
+                float k = Mathf.Clamp01((t - 0.2f) / 0.6f), spinning = Ease.InCubic(k);
+                Vector3 hop = new Vector3(0, -Sign * Mathf.Sin(Mathf.Clamp01(t / 0.5f) * Mathf.PI) * 0.28f, 0);
+                transform.position = Vector3.Lerp(from, portal, Ease.InOut(k)) + hop;
+                angle = goal = a + 720 * spinning;
+                pivot.localScale = Vector3.one * Mathf.Max(0.01f, 1 - spinning);
                 yield return null;
             }
             gameObject.SetActive(false);
+        }
+
+        void OnStep()
+        {
+            if (motor == null) return;
+            stepSide = -stepSide;
+            Sfx.Play(Sound.Step, stepSide > 0 ? 1 : 1.15f, 0.5f);
         }
 
         // ---------- Animación ----------
@@ -209,119 +266,107 @@ namespace GravityShift
         void LateUpdate()
         {
             float dt = Time.deltaTime;
-            if (scripted || dt <= 0) return;
-            if (motor != null) transform.position = motor.Smoothed;
+            if (dt <= 0) return;
+            if (motor != null && !leaving) transform.position = motor.Smoothed;
+            Animate(dt);
+        }
 
-            float speed = SpeedX;
-            // Giro de media vuelta al cambiar la gravedad.
-            angle = Mathf.MoveTowards(angle, Sign > 0 ? 180 : 0, 620 * dt);
+        /// <summary>Avanza la animación. El estudio de retratos la llama a mano.</summary>
+        public void Animate(float dt)
+        {
+            float speed = leaving ? 0 : SpeedX;
+            bool grounded = Grounded || leaving;
+            if (Sign != lastSign)
+            {
+                // Voltereta hacia donde mira, siempre media vuelta.
+                lastSign = Sign;
+                goal -= 180 * body.Facing;
+                body.Somersault();
+            }
+            if (!leaving) angle = Mathf.Lerp(Mathf.MoveTowards(angle, goal, 190 * dt), goal, 1 - Mathf.Exp(-9.5f * dt));
             float upright = Mathf.Cos(angle * Mathf.Deg2Rad);
-            lean = Mathf.Lerp(lean, -speed * 2.2f, 1 - Mathf.Exp(-12 * dt));
-            pivot.localRotation = Quaternion.Euler(0, 0, angle + lean);
+            pivot.localRotation = Quaternion.Euler(0, 0, angle);
 
-            // Muelle elástico para estirar y aplastar.
-            Ease.Spring(ref stretch, ref stretchVelocity, 260, 15, 0, dt);
-            float air = !Grounded && motor != null ? Mathf.Clamp(motor.FallSpeed / 17f, 0, 1) * 0.14f : 0;
-            float s = Mathf.Clamp(stretch * 0.6f + air, -0.4f, 0.45f);
-            bool still = Grounded && Mathf.Abs(speed) < 0.1f;
-            float breathe = still ? Mathf.Sin(Time.time * 3.4f) * 0.018f : 0;
-            body.localScale = new Vector3(1 - s * 0.7f - breathe, 1 + s + breathe, 1);
+            float fall = motor != null ? motor.FallSpeed : grounded ? 0 : 9;
+            Ease.Spring(ref stretch, ref stretchVelocity, 280, 17, 0, dt);
+            float s = Mathf.Clamp(stretch + (grounded ? 0 : Mathf.Clamp01(fall / 17) * 0.09f), -0.2f, 0.22f);
+            squash.localScale = new Vector3(1 - s * 0.55f, 1 + s, 1 - s * 0.55f);
+            squash.localPosition = new Vector3(0, grounded ? 0.43f * s : 0, 0); // se aplasta contra el suelo
 
-            idle = still ? idle + dt : 0;
-            Walk(speed, upright, dt);
-            Head(speed, upright, dt);
-            Face(speed, upright, dt);
-            Lights(speed, dt);
+            body.Tick(new RobotBody.Motion { speed = speed, upright = upright, fall = fall, grounded = grounded, cheer = leaving || mood == Mood.Happy && Time.time < moodUntil && Mathf.Abs(speed) < 0.1f }, dt);
+
+            Ease.Spring(ref antennaAngle, ref antennaVelocity, 190, 8, speed * body.Facing * 420 , dt);
+            antenna.localRotation = Quaternion.Euler(Mathf.Clamp(antennaAngle, -55, 55), 0, 0);
+            float floor = pivot.position.y + Sign * 0.38f * pivot.lossyScale.y;
+            foreach (Scarf tail in scarf) { tail.Down = Sign; tail.Floor = grounded ? floor : null; tail.Tick(dt); }
+            spinSpeed = Mathf.Lerp(spinSpeed, 160 + Mathf.Abs(speed) * 190 + (grounded ? 0 : 900), 1 - Mathf.Exp(-3 * dt));
+            if (spinner.gameObject.activeSelf) spinner.transform.localRotation *= Quaternion.Euler(0, spinSpeed * dt, 0);
+
+            Face(speed, dt);
+            Lights(speed, grounded, dt);
             Extras(dt);
         }
 
-        void Walk(float speed, float upright, float dt)
+        void Face(float speed, float dt)
         {
-            float amount = Grounded ? Mathf.Clamp01(Mathf.Abs(speed) / 3) : 0;
-            float before = Mathf.Sin(walk);
-            walk += speed * upright * dt * 3.1f;
-            if (amount > 0.6f && before * Mathf.Sin(walk) < 0 && motor != null)
-            {
-                stepSide = -stepSide;
-                Sfx.Play(Sound.Step, stepSide > 0 ? 1 : 1.15f, 0.5f);
-            }
-            float toward = speed * upright;
-            float wave = idle % 6 > 3.2f && idle % 6 < 4.8f ? 1 : 0; // saluda si lleva un rato quieto
-            for (int i = 0; i < feet.Length; i++)
-            {
-                float phase = walk + i * Mathf.PI, side = i == 0 ? -1 : 1;
-                Vector3 p = footRest[i];
-                p.x += Mathf.Cos(phase) * 0.13f * amount;
-                p.y += Mathf.Max(0, Mathf.Sin(phase)) * 0.12f * amount + (Grounded ? 0 : -0.04f);
-                feet[i].localPosition = p;
-                // Al andar, las dos botas apuntan hacia donde va.
-                float facing = Mathf.Abs(toward) > 0.6f ? Mathf.Sign(toward) : side;
-                Vector3 fs = feet[i].localScale;
-                feet[i].localScale = new Vector3(Mathf.Abs(fs.y) * facing, fs.y, 1);
-                feet[i].localRotation = Quaternion.Euler(0, 0, Grounded ? -Mathf.Cos(phase) * 16 * amount * facing : -side * 14);
-
-                Vector3 h = handRest[i];
-                h.x += -Mathf.Cos(phase) * 0.1f * amount;
-                h.y += Grounded ? Mathf.Sin(Time.time * 3 + i) * 0.015f : 0.2f;
-                float turn = Grounded ? 0 : side * 30;
-                if (wave > 0 && i == 1)
-                {
-                    h += new Vector3(0.05f, 0.34f, 0);
-                    turn = 20 + Mathf.Sin(Time.time * 14) * 26;
-                }
-                hands[i].localPosition = Vector3.Lerp(hands[i].localPosition, h, 1 - Mathf.Exp(-18 * dt));
-                hands[i].localRotation = Quaternion.Lerp(hands[i].localRotation, Quaternion.Euler(0, 0, turn), 1 - Mathf.Exp(-18 * dt));
-            }
-            if (wave > 0 && mood == Mood.Normal) SetMood(Mood.Happy, 0.1f);
-            body.localPosition = new Vector3(0, Mathf.Abs(Mathf.Sin(walk)) * 0.05f * amount, 0);
-        }
-
-        /// <summary>La cabeza y la antena llegan un poco más tarde que el cuerpo.</summary>
-        void Head(float speed, float upright, float dt)
-        {
-            Ease.Spring(ref nod, ref nodVelocity, 230, 13, 0, dt);
-            float bob = Mathf.Clamp(nod * 0.01f, -0.09f, 0.09f);
-            head.localPosition = headRest + new Vector3(0, -bob, 0);
-            head.localRotation = Quaternion.Euler(0, 0, speed * upright * 0.9f + Mathf.Sin(Time.time * 1.7f) * 1.5f);
-
-            Ease.Spring(ref antennaAngle, ref antennaVelocity, 190, 9, -speed * 60 * upright, dt);
-            float tip = Mathf.Clamp(antennaAngle, -60, 60);
-            antenna.localRotation = Quaternion.Euler(0, 0, tip);
-            hat.transform.localRotation = Quaternion.Euler(0, 0, tip * 0.18f);
-        }
-
-        void Face(float speed, float upright, float dt)
-        {
-            look = Mathf.Lerp(look, Mathf.Clamp(speed / 4, -1, 1), 1 - Mathf.Exp(-10 * dt));
-            face.localPosition = faceRest + new Vector3(look * upright * 0.05f, 0, 0);
-
             if (Time.time > moodUntil) mood = Mood.Normal;
-            Sprite eye = mood == Mood.Happy ? eyeHappy : mood == Mood.Scared ? eyeScared : eyeOpen;
-            if (mood == Mood.Normal)
+            bool happy = mood == Mood.Happy || body.Waving, scared = mood == Mood.Scared, running = Mathf.Abs(speed) > 3;
+
+            // Parpadeo con párpado de verdad: se cierra rápido y se abre despacio.
+            if (Time.time > blinkAt)
             {
-                if (Time.time > blinkAt + 0.12f) blinkAt = Time.time + (Random.value < 0.25f ? 0.12f : Random.Range(1.6f, 4f));
-                if (Time.time > blinkAt) eye = eyeClosed;
+                blink = 1;
+                blinkAt = Time.time + (Random.value < 0.22f ? 0.24f : Random.Range(1.8f, 4.4f));
             }
-            foreach (SpriteRenderer e in eyes) e.sprite = eye;
-            mouth.sprite = mood == Mood.Scared ? mouthOpen : mouthSmile;
+            blink = Mathf.MoveTowards(blink, 0, dt / 0.17f);
+            float lid = happy ? 1 : 1 - Mathf.Sin(Mathf.Clamp01(blink) * Mathf.PI) * 0.94f;
+            surprise = Mathf.MoveTowards(surprise, 0, dt / 0.35f);
+            float wide = 1 + surprise * 0.16f - body.Skid * 0.12f;
+
+            look = Mathf.Lerp(look, running ? 0.55f : body.Gaze, 1 - Mathf.Exp(-12 * dt));
+            eyePaint?.SetTexture(MainTexId, happy ? eyeHappy : scared ? eyeScared : eyeOpen);
+            for (int i = 0; i < 2; i++)
+            {
+                float side = i == 0 ? 1 : -1; // girar hacia +Y lleva la pieza a la izquierda de la pantalla
+                eyes[i].localRotation = Quaternion.Euler(eyeAt.y + surprise * 2, side * eyeAt.x - look * 5, 0);
+                eyes[i].localScale = new Vector3(2 - wide + (1 - lid) * 0.12f, lid * wide, 1);
+            }
+
+            float angleGoal = scared || surprise > 0.2f ? 14 : happy ? 8 : running || body.Skid > 0.4f ? -15 : 3;
+            float liftGoal = scared || surprise > 0.2f ? 5 : happy ? 4 : running ? -3.5f : Mathf.Abs(body.Gaze) * 2.5f;
+            browAngle = Mathf.Lerp(browAngle, angleGoal, 1 - Mathf.Exp(-16 * dt));
+            browLift = Mathf.Lerp(browLift, liftGoal - (1 - lid) * 2.5f, 1 - Mathf.Exp(-16 * dt));
+            for (int i = 0; i < 2; i++)
+            {
+                float side = i == 0 ? 1 : -1;
+                brows[i].localRotation = Quaternion.Euler(browAt.y + browLift, side * browAt.x - look * 4, 0) * Quaternion.Euler(0, 0, side * browAngle);
+            }
+
+            if (mouthPaint == null) Paint(ref mouthPaint, mouth.GetComponent<Renderer>());
+            mouthPaint.SetTexture(MainTexId, scared || body.Skid > 0.4f ? mouthOpen : happy || running ? mouthSmile : mouthCalm);
+            mouth.localRotation = Quaternion.Euler(mouthAt, -look * 5, 0);
         }
 
-        void Lights(float speed, float dt)
+        void Lights(float speed, bool grounded, float dt)
         {
             bool charged = gravity == null || gravity.Energy > 0 || gravity.FreeFlips;
             Color c = charged ? lightColor : new Color(1, 0.25f, 0.3f);
             float pulse = 0.75f + 0.25f * Mathf.Sin(Time.time * (charged ? 4 : 14));
-            foreach (SpriteRenderer r in lights) r.color = c;
-            c.a = 0.5f * pulse;
+            if (lightPaint != null) lightPaint.SetColor(ColorId, c);
+            c.a = 0.4f * pulse;
             foreach (SpriteRenderer r in glows) r.color = c;
 
-            // Propulsores: chispa al andar y llamarada al cambiar la gravedad.
-            thrust = Mathf.MoveTowards(thrust, Grounded ? Mathf.Abs(speed) > 0.5f ? 0.35f : 0 : 1, dt * 5);
+            // Propulsores: chispa al correr y llamarada al cambiar la gravedad.
+            thrust = Mathf.MoveTowards(thrust, grounded ? Mathf.Abs(speed) > 3 ? 0.3f : 0 : 0.8f, dt * 5);
             for (int i = 0; i < flames.Length; i++)
             {
                 float flicker = 0.85f + 0.15f * Mathf.Sin(Time.time * 47 + i * 2);
-                flames[i].localScale = new Vector3(Mathf.Clamp01(thrust * 2) * (0.8f + thrust * 0.15f), thrust * flicker, 1);
+                flames[i].localScale = new Vector3(Mathf.Clamp01(thrust * 2) * (0.7f + thrust * 0.12f), thrust * 0.8f * flicker, 1);
             }
+
+            Color dark = shadow.color;
+            dark.a = Mathf.MoveTowards(dark.a, grounded && !leaving ? 0.42f : 0, dt * 5);
+            shadow.color = dark;
         }
 
         void Extras(float dt)
@@ -333,7 +378,7 @@ namespace GravityShift
             {
                 twinkleAt = Time.time;
                 t = 0;
-                twinkle.localPosition = new Vector3(Random.Range(-0.24f, 0.24f), Random.Range(0.32f, 0.42f), 0);
+                twinkle.localPosition = new Vector3(Random.Range(-0.24f, 0.24f), Random.Range(0.30f, 0.44f), 0);
             }
             twinkle.localScale = Vector3.one * (Mathf.Sin(Mathf.Clamp01(t / 0.55f) * Mathf.PI) * 0.75f);
             twinkle.localRotation = Quaternion.Euler(0, 0, t * 90);

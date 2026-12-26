@@ -21,7 +21,7 @@ namespace GravityShift
             daily.onClick.AddListener(() => app.PlayDaily());
             robots.onClick.AddListener(() => app.OpenRobots());
             options.onClick.AddListener(() => app.OpenOptions());
-            ranking.onClick.AddListener(() => app.OpenRanking(RunRules.DailyBoard));
+            ranking.onClick.AddListener(() => app.OpenRanking(Progress.LatestBoard));
         }
 
         public void Open(GameApp owner)

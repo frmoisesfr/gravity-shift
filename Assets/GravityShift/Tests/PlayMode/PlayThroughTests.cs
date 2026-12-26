@@ -19,6 +19,7 @@ namespace GravityShift.Tests
             yield return SceneManager.LoadSceneAsync("GravityShift");
             yield return null;
             app = Object.FindAnyObjectByType<GameApp>();
+            app.Ranking.Service = null; // sin red ni petición de apodo
             while (app.Busy) yield return null;
             WorldFx.Speed = 8;
         }

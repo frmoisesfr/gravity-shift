@@ -11,10 +11,9 @@ namespace GravityShift
     {
         [SerializeField] TMP_InputField field;
         [SerializeField] Button save, another, close;
-        [SerializeField] TMP_Text saveLabel, status;
+        [SerializeField] TMP_Text title, saveLabel, status;
         GameApp app;
-        Action done;
-        bool busy;
+        Action done, skipped;
 
         void Awake()
         {
@@ -23,14 +22,17 @@ namespace GravityShift
             field.onValueChanged.AddListener(_ => status.text = "");
             another.onClick.AddListener(Suggest);
             save.onClick.AddListener(Save);
-            close.onClick.AddListener(Hide);
+            close.onClick.AddListener(() => { Hide(); skipped?.Invoke(); });
         }
 
-        public void Open(GameApp owner, Action onDone)
+        /// <param name="onSkip">Al cerrar sin elegir apodo. Si se indica, es la primera partida.</param>
+        public void Open(GameApp owner, Action onDone, Action onSkip = null)
         {
             app = owner;
             done = onDone;
-            Busy(false);
+            skipped = onSkip;
+            title.text = onSkip != null ? "Elige tu apodo" : "Tu apodo";
+            saveLabel.text = onSkip != null ? "¡A jugar!" : "Guardar";
             if (app.Ranking.Joined) field.text = Progress.Nickname; else Suggest();
             status.text = "";
             Show();
@@ -38,36 +40,14 @@ namespace GravityShift
 
         void Suggest() => field.text = Nickname.Suggest(UnityEngine.Random.Range(1, int.MaxValue));
 
-        void Busy(bool value)
+        public void Save()
         {
-            busy = value;
-            save.interactable = another.interactable = field.interactable = !value;
-            saveLabel.text = value ? "Guardando…" : "Guardar";
-        }
-
-        public async void Save()
-        {
-            if (busy) return;
             string name = Nickname.Clean(field.text);
             if (name.Length < Nickname.Min) { status.text = $"Usa al menos {Nickname.Min} letras o números"; return; }
             if (!Nickname.Allowed(name)) { status.text = "Prueba con otro apodo"; return; }
-            Busy(true);
-            try
-            {
-                if (name != Progress.Nickname) await app.Ranking.Join(name);
-                if (this == null) return;
-                Busy(false);
-                if (!Visible) return;
-                Hide();
-                done?.Invoke();
-            }
-            catch (Exception e)
-            {
-                Debug.Log("Ranking: " + e.Message);
-                if (this == null) return;
-                Busy(false);
-                status.text = "No hay conexión. Inténtalo otra vez";
-            }
+            if (name != Progress.Nickname) app.Ranking.Join(name);
+            Hide();
+            done?.Invoke();
         }
     }
 }

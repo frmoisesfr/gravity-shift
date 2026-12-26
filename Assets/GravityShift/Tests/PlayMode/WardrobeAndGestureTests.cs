@@ -20,6 +20,7 @@ namespace GravityShift.Tests
             yield return SceneManager.LoadSceneAsync("GravityShift");
             yield return null;
             app = Object.FindAnyObjectByType<GameApp>();
+            app.Ranking.Service = null; // sin red ni petición de apodo
             while (app.Busy) yield return null;
         }
 
@@ -149,7 +150,7 @@ namespace GravityShift.Tests
                 {
                     if (item.id != "") Assert.IsTrue(ids.Add(item.id), "Repetido: " + item.id);
                     if (item is Suit s) Assert.IsNotNull(s.pattern, item.name);
-                    if (item is Hat h && h.id != "") Assert.IsNotNull(h.sprite, item.name);
+                    if (item is Hat h && h.id != "") Assert.IsNotNull(h.model, item.name);
                     if (item is EyeStyle e) Assert.IsTrue(e.open != null && e.happy != null, item.name);
                 }
         }

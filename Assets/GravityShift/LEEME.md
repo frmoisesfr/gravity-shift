@@ -26,7 +26,9 @@ En **Ajustes → Botones en pantalla** se vuelve a las flechas y al botón «Gra
 |---|---|
 | Velocidad, gravedad, energía, estrellas por mundo, cristales del reto | `Settings/AjustesDeJuego` |
 | Trajes, gorros, ojos, estelas y sus precios | `Settings/Vestuario` |
-| Piezas y animación del robot | `Prefabs/Player` (componente `RobotView`) |
+| Modelo 3D del robot y sus gorros | `Art/Models/Robot.fbx` (editable en Blender) y `Materials/Robot` |
+| Animación del robot | `Prefabs/Player/Robot de portada`: `RobotBody` (pasos, saltos y gestos), `Scarf` (bufanda) y `RobotView` (cara, luces y aspecto) |
+| Velo que atenúa el fondo de la portada | `Prefabs/UI/Portada`, objeto `Velo` (color y una curva de opacidad por orientación) |
 | Colores, terreno, fondos, adornos y música de un mundo | `Settings/Mundos/*` |
 | Orden de mundos y niveles | `Settings/Catalogo` |
 | Piezas que usan los niveles | `Prefabs/Level` y `Settings/KitDePiezas` |
@@ -51,7 +53,7 @@ gesto de tocar (`INTERFAZ/…/Partida/Gestos/Zona de gravedad`, evento `On Tap`)
 `Settings/Vestuario` es una lista por categoría. Para añadir un artículo, duplica un elemento, cambia el `id` (único
 entre todas las categorías, y no se toca después: es lo que se guarda) y elige colores o dibujo. Con `price` mayor
 que 0 se compra con cristales; con `price` 0 se abre al reunir `stars` estrellas. Los trajes tienen dos mejoras
-(`upgradePrices`): piezas doradas y aura. El mismo robot se dibuja en el juego (`RobotView`) y en las tarjetas (`RobotPortrait`).
+(`upgradePrices`): piezas doradas y aura. El mismo robot sale en el juego (`RobotView`) y en las tarjetas: `RobotStudio` (`MUNDO/Estudio de retratos`) lo fotografía con cada aspecto.
 
 ## Editar niveles
 
@@ -107,6 +109,8 @@ Usa los servicios de Unity (proyecto «Gravity Shift» de la organización frMoi
 | Apodos permitidos | `Scripts/Core/Nickname.cs` |
 | Tablas, permisos y módulo | `Online/Tablas`, `Online/Permisos.ac`, `Online/RankingMundial` |
 
+- La primera vez que se juega se pide el apodo. Desde entonces cada récord se envía solo; sin conexión queda
+  guardado y se envía en la siguiente visita. **Ranking** se abre en el último nivel con marca propia.
 - **Dos entornos.** El juego publicado usa `production`. El editor usa `pruebas`, y la web también si se añade
   `?ranking=pruebas` a la dirección.
 - **Publicar cambios de servidor.** **Window → Deployment**, elige el entorno y pulsa *Deploy*. Hazlo en los dos.
